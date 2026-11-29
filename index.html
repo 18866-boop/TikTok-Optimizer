@@ -1,0 +1,481 @@
+<!DOCTYPE html>
+<html lang="th" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TikTok Optimizer</title>
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="upload-layout.css">
+  <link rel="stylesheet" href="control-focus.css">
+  <link rel="stylesheet" href="suite-nav.css">
+  <link rel="stylesheet" href="home-optimizer.css">
+  <style>
+    body {
+      background: #050608;
+      color: #f6f7fa;
+      margin: 0;
+      padding: 0;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      overflow-x: hidden;
+      user-select: none;
+    }
+    .app-container {
+      width: min(94vw, 1040px);
+      margin: 20px auto;
+      padding: 30px;
+      box-sizing: border-box;
+    }
+    .patch-heading {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      padding-bottom: 24px;
+      margin-bottom: 28px;
+    }
+    .patch-copy h1 {
+      font-size: clamp(2.4rem, 4.2vw, 3.8rem);
+      font-weight: 800;
+      letter-spacing: -0.05em;
+      margin: 0;
+      line-height: 1;
+      color: #ffffff;
+    }
+    .patch-engine {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.92rem;
+      color: #9a9ca6;
+    }
+    .patch-engine strong {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      color: #34c759;
+      font-weight: 600;
+    }
+    .patch-engine strong::before {
+      content: "";
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #34c759;
+      box-shadow: 0 0 10px rgba(52, 199, 89, 0.6);
+    }
+    .patch-panel {
+      display: grid;
+      grid-template-columns: minmax(0, 1.45fr) minmax(280px, 1fr);
+      gap: clamp(20px, 3.2vw, 44px);
+      align-items: start;
+    }
+    .dropzone {
+      border: 1px dashed rgba(255, 255, 255, 0.18);
+      border-radius: 18px;
+      min-height: 230px;
+      background: #0d0e12;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: all 0.25s ease;
+      position: relative;
+    }
+    .dropzone:hover, .dropzone.is-dragover {
+      border-color: #0071e3;
+      background: #11131a;
+      box-shadow: 0 0 24px rgba(0, 113, 227, 0.15);
+    }
+    .dropzone input[type="file"] {
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+      cursor: pointer;
+    }
+    .optimizer-icon {
+      width: 48px;
+      height: 48px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.05);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 14px;
+      color: #b0b3bf;
+    }
+    .dropzone strong {
+      font-size: 1.15rem;
+      font-weight: 600;
+      margin-bottom: 6px;
+      color: #ffffff;
+    }
+    .dropzone span#browseLimit {
+      font-size: 0.85rem;
+      color: #7b7e89;
+    }
+    .clip-controls {
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+    .job-status {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-bottom: 14px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.09);
+    }
+    .job-caption {
+      display: flex;
+      justify-content: space-between;
+      width: 100%;
+      align-items: center;
+    }
+    .job-caption span {
+      font-size: 0.88rem;
+      color: #8b8e99;
+    }
+    .job-caption strong {
+      font-size: 0.95rem;
+      font-weight: 600;
+      color: #ffffff;
+    }
+    .mode-setting {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .mode-setting > span {
+      font-size: 0.88rem;
+      color: #ffffff;
+      font-weight: 600;
+    }
+    .patch-modes {
+      display: flex;
+      background: #14161c;
+      border-radius: 12px;
+      padding: 4px;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      margin: 0;
+      box-sizing: border-box;
+    }
+    .patch-modes label {
+      flex: 1;
+      text-align: center;
+      padding: 10px 16px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      border-radius: 9px;
+      cursor: pointer;
+      color: #a2a5b0;
+      transition: all 0.2s cubic-bezier(0.2, 0.8, 0.2, 1);
+      user-select: none;
+    }
+    .patch-modes input[type="radio"] {
+      display: none;
+    }
+    .patch-modes label.active {
+      background: #f6f7fa;
+      color: #050608;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.4);
+    }
+    .export-info {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      font-size: 0.82rem;
+      color: #838692;
+      line-height: 1.45;
+      margin-top: 4px;
+    }
+    .export-info p {
+      margin: 0;
+    }
+    #quotaNote {
+      font-weight: 600;
+      color: #e2e4ec;
+    }
+    .button-primary {
+      background: #0071e3 !important;
+      color: #ffffff !important;
+      border: none;
+      border-radius: 12px;
+      padding: 14px 20px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+      width: 100%;
+      text-align: center;
+      transition: all 0.2s ease;
+      display: inline-block;
+      box-sizing: border-box;
+      text-decoration: none;
+    }
+    .button-primary:hover:not(:disabled) {
+      background: #0077ed !important;
+      transform: translateY(-1px);
+      box-shadow: 0 4px 16px rgba(0, 113, 227, 0.4);
+    }
+    .button-primary:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+    .button-secondary {
+      background: #1c1d24;
+      color: #e2e4ec;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 12px;
+      padding: 12px 18px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      width: 100%;
+      text-align: center;
+      margin-top: 8px;
+      transition: all 0.2s ease;
+    }
+    .button-secondary:hover {
+      background: #252732;
+      color: #ffffff;
+    }
+    .plan-shortcut {
+      margin-top: 28px;
+    }
+    .plan-shortcut a {
+      color: #8b8e99;
+      text-decoration: none;
+      font-size: 0.88rem;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+      padding-bottom: 2px;
+      cursor: pointer;
+    }
+    .plan-shortcut a:hover {
+      color: #ffffff;
+      border-color: #ffffff;
+    }
+    /* Chosen file panel */
+    .chosen-file {
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 18px;
+      padding: 22px;
+      background: #0d0e12;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+    .clip-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .clip-row strong {
+      font-size: 0.98rem;
+      color: #ffffff;
+      display: block;
+      max-width: 380px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .clip-row span {
+      font-size: 0.82rem;
+      color: #7b7e89;
+    }
+    #clearFile {
+      background: rgba(255, 255, 255, 0.08);
+      border: none;
+      color: #a2a5b0;
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1rem;
+      transition: all 0.2s;
+    }
+    #clearFile:hover {
+      background: rgba(255, 255, 255, 0.16);
+      color: #ffffff;
+    }
+    .clip-details dl {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin: 12px 0;
+      padding: 14px;
+      background: #14151a;
+      border-radius: 12px;
+    }
+    .clip-details dl dt {
+      font-size: 0.76rem;
+      color: #7b7e89;
+      margin-bottom: 3px;
+    }
+    .clip-details dl dd {
+      margin: 0;
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: #e2e4ec;
+    }
+    .clip-verdict {
+      padding: 12px 14px;
+      border-radius: 10px;
+      background: rgba(52, 199, 89, 0.08);
+      border: 1px solid rgba(52, 199, 89, 0.25);
+    }
+    .clip-verdict strong {
+      font-size: 0.88rem;
+      color: #34c759;
+      display: block;
+      margin-bottom: 4px;
+    }
+    .clip-verdict p {
+      margin: 0;
+      font-size: 0.82rem;
+      color: #a9dfbf;
+      line-height: 1.4;
+    }
+    dialog {
+      background: #121318;
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      border-radius: 20px;
+      color: #fff;
+      padding: 28px;
+      max-width: 440px;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.8);
+    }
+    dialog::backdrop {
+      background: rgba(0, 0, 0, 0.65);
+      backdrop-filter: blur(4px);
+    }
+  </style>
+</head>
+<body>
+
+<div class="app-container">
+  <header class="patch-heading">
+    <div class="patch-copy">
+      <h1>TikTok Optimizer</h1>
+    </div>
+    <div class="patch-engine">
+      <span>สถานะระบบ</span>
+      <strong id="engine">Ready</strong>
+    </div>
+  </header>
+
+  <main class="patch-panel">
+    <!-- Left column: Upload or Clip details -->
+    <div class="clip-source">
+      <label class="dropzone" id="dropzone" for="clipFile">
+        <input id="clipFile" type="file" accept=".mp4,.mov,.m4v,.mkv,.webm,.avi">
+        <div class="optimizer-icon">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 15V3m-5 5 5-5 5 5M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"></path>
+          </svg>
+        </div>
+        <strong>วางวิดีโอที่นี่</strong>
+        <span id="browseLimit">หรือคลิกเลือกไฟล์ · สูงสุด 100 MB</span>
+      </label>
+
+      <div class="chosen-file" id="chosenFile" style="display: none;">
+        <video id="clipPreview" style="display: none;" preload="metadata" muted></video>
+        <div class="clip-row">
+          <div>
+            <strong id="chosenName">—</strong>
+            <span id="chosenSize">—</span>
+          </div>
+          <button type="button" id="clearFile" title="Remove clip">✕</button>
+        </div>
+
+        <div class="clip-details">
+          <dl>
+            <div><dt>ความละเอียด</dt><dd id="clipDimensions">—</dd></div>
+            <div><dt>ความยาว</dt><dd id="clipDuration">—</dd></div>
+            <div><dt>รูปแบบ</dt><dd id="clipType">—</dd></div>
+            <div><dt>บิตเรตเฉลี่ย</dt><dd id="clipBitrate">—</dd></div>
+            <div><dt>ตัวแปลงสัญญาณ</dt><dd id="clipCodec">—</dd></div>
+            <div><dt>เฟรมเรต</dt><dd id="clipFps">—</dd></div>
+          </dl>
+          <div class="clip-verdict">
+            <strong id="clipVerdict">ผ่านการตรวจของแพตช์</strong>
+            <p id="clipReason">ขนาด ความละเอียด เฟรมเรตตรงเกณฑ์ โหมดนี้จะก็อปปี้สตรีมวิดีโอ</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="plan-shortcut">
+        <a id="plansModalLink">ดูแพ็กเกจทั้งหมด →</a>
+      </div>
+    </div>
+
+    <!-- Right column: Controls & Mode -->
+    <div class="clip-controls">
+      <div class="job-status">
+        <div class="job-caption">
+          <span>สถานะคลิป</span>
+          <strong id="jobState">Awaiting video</strong>
+        </div>
+      </div>
+
+      <div class="mode-setting">
+        <span>โหมดปรับวิดีโอ</span>
+        <div class="patch-modes">
+          <label id="mode720Label">
+            <input type="radio" name="mode" value="720"> 720/60
+          </label>
+          <label id="modeHQLabel" class="active">
+            <input type="radio" name="mode" value="hq" checked> Syndicate HQ
+          </label>
+        </div>
+      </div>
+
+      <div class="export-info">
+        <p id="quotaNote">3 optimizations left today • Resets at 07:00 AM</p>
+        <p id="uploadNote">Your clip stays on this device until you choose Optimize video.</p>
+      </div>
+
+      <div class="export-actions">
+        <button class="button-primary patch-button" id="patchButton" type="button">Choose a video</button>
+        <a hidden class="button-primary patch-button" id="downloadClip" download style="display: none; margin-top: 8px;">Download video</a>
+        <button type="button" class="button-secondary" id="openFolderBtn" style="display: none;">📁 เปิดโฟลเดอร์ผลลัพธ์ (Downloads)</button>
+      </div>
+    </div>
+  </main>
+</div>
+
+<!-- Modal for Plans -->
+<dialog id="plansDialog">
+  <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
+    <h3 style="margin: 0; font-size: 1.25rem;">แพ็กเกจ Optimizer</h3>
+    <button type="button" id="closeDialog" style="background: none; border: none; color: #aaa; font-size: 1.2rem; cursor: pointer;">✕</button>
+  </div>
+  <p style="color: #999; font-size: 0.88rem; line-height: 1.5; margin-bottom: 20px;">
+    เครื่องนี้ทำงานบน <strong>Local Offline Pro Engine</strong> คุณสามารถปรับคลิปได้<strong>ไม่จำกัดจำนวนครั้ง</strong> โดยไม่มีการเรียกเก็บเงินหรือจำกัด 3 ครั้งต่อวัน!
+  </p>
+  <div style="display: flex; flex-direction: column; gap: 10px; margin-bottom: 20px;">
+    <div style="padding: 12px; background: #1a1c24; border-radius: 10px; border: 1px solid #34c759;">
+      <div style="display: flex; justify-content: space-between; font-weight: 600;">
+        <span>Offline VIP (เครื่องนี้)</span>
+        <span style="color: #34c759;">เปิดใช้งานอยู่</span>
+      </div>
+      <div style="font-size: 0.8rem; color: #888; margin-top: 4px;">ขนาดไฟล์ไม่จำกัด · 4K/60/120fps · ปรับคลิปไม่จำกัด</div>
+    </div>
+  </div>
+  <button type="button" class="button-primary" id="dialogOk" style="width: 100%;">ตกลง</button>
+</dialog>
+
+<script src="clip-analysis.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

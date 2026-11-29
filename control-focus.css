@@ -1,0 +1,26 @@
+﻿/* Keep dragging across display labels from selecting their text. */
+:where(h1, h2, h3, h4, nav, button, a, label, summary, legend, .mock-card, .foot-name) {
+  -webkit-user-select: none;
+  user-select: none;
+}
+input, textarea, [contenteditable="true"] {
+  -webkit-user-select: text;
+  user-select: text;
+}
+:where(a, button, label, summary, select) {
+  -webkit-tap-highlight-color: transparent;
+}
+:is(a[href], button, input, select, textarea, summary):focus:not(:focus-visible) {
+  outline: none;
+}
+:is(a[href], button, input, select, textarea, summary):focus-visible,
+:is(.dropzone, .patch-modes label, #zipDrop):has(input:focus-visible) {
+  outline: 2px solid #88898b;
+  outline-offset: 3px;
+}
+:is(.dropzone, .patch-modes label, #zipDrop) input:focus-visible {
+  outline: none;
+}
+@media (forced-colors: active) {
+  :focus-visible { outline-color: Highlight; }
+}
