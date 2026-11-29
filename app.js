@@ -15,6 +15,7 @@
 
   let currentFile = null;
   let currentJobId = null;
+  let detectedFps = 60.0;
   let busy = false;
   let outputBlobUrl = null;
 
@@ -61,12 +62,12 @@
 
     verdictEl.textContent = 'ผ่านการตรวจของแพตช์';
     if (mode === '720') {
-      reasonEl.textContent = 'ขนาด ความละเอียด เฟรมเรตตรงเกณฑ์ โหมดนี้จะแปลงเป็น 720p60 H.264 ที่เสถียรที่สุดสำหรับ TikTok';
+      reasonEl.textContent = 'ขนาด ความละเอียด เฟรมเรตตรงเกณฑ์ โหมดนี้จะปรับเป็น 720/60 ที่เสถียรที่สุดสำหรับเซิร์ฟเวอร์ TikTok';
     } else {
       if (codec.includes('H.264')) {
         reasonEl.textContent = 'ขนาด ความละเอียด เฟรมเรตตรงเกณฑ์ โหมดนี้จะคงคุณภาพเดิมและแก้ไข Timescale โดยตรง';
       } else {
-        reasonEl.textContent = 'ขนาด ความละเอียด เฟรมเรตตรงเกณฑ์ โหมดนี้จะแปลงเป็น H.264 High Profile พร้อมแพตช์ Timescale';
+        reasonEl.textContent = 'ขนาด ความละเอียด เฟรมเรตตรงเกณฑ์ โหมดนี้จะคงคุณภาพสูงพร้อมแพตช์ Timescale';
       }
     }
   }
@@ -82,7 +83,7 @@
     dropzone.style.display = 'none';
     chosen.style.display = 'flex';
     download.style.display = 'none';
-    openFolderBtn.style.display = 'none';
+    if (openFolderBtn) openFolderBtn.style.display = 'none';
     action.style.display = 'block';
     action.disabled = false;
     action.textContent = 'Optimize video';
@@ -97,17 +98,21 @@
       el(id).textContent = '…';
     }
 
-    // Read track metadata locally using clip-analysis.js if available
+    detectedFps = 60.0;
+    // Read track metadata locally using clip-analysis.js
     try {
-      const track = await readClipTrack(file);
-      if (track) {
-        const codecs = { avc1: 'H.264', avc3: 'H.264', hev1: 'HEVC', hvc1: 'HEVC', av01: 'AV1', mp4v: 'MPEG-4' };
-        el('clipCodec').textContent = codecs[track.codec] || track.codec || 'H.264';
-        el('clipFps').textContent = track.fps ? Number(track.fps.toFixed(0)) + ' fps' : '60 fps';
-        el('clipDimensions').textContent = track.width && track.height ? `${track.width} × ${track.height}` : '1080 × 1920';
-        if (track.duration) {
-          el('clipDuration').textContent = formatDuration(track.duration);
-          el('clipBitrate').textContent = (file.size * 8 / track.duration / 1000000).toFixed(2) + ' Mbps';
+      if (typeof readClipTrack === 'function') {
+        const track = await readClipTrack(file);
+        if (track) {
+          const codecs = { avc1: 'H.264', avc3: 'H.264', hev1: 'HEVC', hvc1: 'HEVC', av01: 'AV1', mp4v: 'MPEG-4' };
+          el('clipCodec').textContent = codecs[track.codec] || track.codec || 'H.264';
+          detectedFps = track.fps && track.fps > 0 ? track.fps : 60.0;
+          el('clipFps').textContent = Number(detectedFps.toFixed(0)) + ' fps';
+          el('clipDimensions').textContent = track.width && track.height ? `${track.width} × ${track.height}` : '1080 × 1920';
+          if (track.duration) {
+            el('clipDuration').textContent = formatDuration(track.duration);
+            el('clipBitrate').textContent = (file.size * 8 / track.duration / 1000000).toFixed(2) + ' Mbps';
+          }
         }
       }
     } catch {
@@ -133,7 +138,7 @@
     chosen.style.display = 'none';
     dropzone.style.display = 'flex';
     download.style.display = 'none';
-    openFolderBtn.style.display = 'none';
+    if (openFolderBtn) openFolderBtn.style.display = 'none';
     action.textContent = 'Choose a video';
     action.disabled = false;
     showStage('idle');
@@ -160,6 +165,43 @@
     if (dropped) showFile(dropped);
   });
 
+  // In-Browser Client-Side Timescale Patching (Runs anywhere without server)
+  function patchMp4Buffer(arrayBuffer, fps) {
+    const data = new Uint8Array(arrayBuffer);
+    const view = new DataView(arrayBuffer);
+    const scale = fps > 30.0 ? (30.0 / fps) : 0.5;
+    const atoms = ['mvhd', 'mdhd'];
+    let patchedCount = 0;
+
+    for (const atom of atoms) {
+      const b0 = atom.charCodeAt(0);
+      const b1 = atom.charCodeAt(1);
+      const b2 = atom.charCodeAt(2);
+      const b3 = atom.charCodeAt(3);
+
+      for (let i = 0; i <= data.length - 8; i++) {
+        if (data[i] === b0 && data[i + 1] === b1 && data[i + 2] === b2 && data[i + 3] === b3) {
+          const header = i - 4;
+          if (header < 0) continue;
+          const boxSize = view.getUint32(header, false);
+          if (boxSize < 8) continue;
+          const ver = data[header + 8];
+          const tsOffset = ver === 0 ? header + 20 : (ver === 1 ? header + 28 : -1);
+
+          if (tsOffset > 0 && tsOffset + 4 <= header + boxSize) {
+            const oldTs = view.getUint32(tsOffset, false);
+            if (oldTs > 0) {
+              const newTs = Math.max(1, Math.floor(oldTs * scale));
+              view.setUint32(tsOffset, newTs, false);
+              patchedCount++;
+            }
+          }
+        }
+      }
+    }
+    return { buffer: arrayBuffer, count: patchedCount };
+  }
+
   // Optimize Action
   action.addEventListener('click', async () => {
     if (busy) return;
@@ -173,10 +215,33 @@
     action.disabled = true;
     action.textContent = 'Optimizing…';
     showStage('working');
-    uploadNote.textContent = 'Processing your clip locally on this machine…';
+    uploadNote.textContent = 'Processing clip…';
 
     try {
-      const resultBlob = await processUpload(currentFile, mode);
+      let resultBlob = null;
+      let usedServer = false;
+
+      // Try local server first if available
+      try {
+        const ping = await fetch('/api/state', { method: 'GET', cache: 'no-store' });
+        if (ping.ok) {
+          uploadNote.textContent = 'Optimizing via local server…';
+          resultBlob = await processUploadViaServer(currentFile, mode);
+          usedServer = true;
+        }
+      } catch {
+        usedServer = false;
+      }
+
+      // If server is not present (e.g. running on GitHub Pages), process directly in browser!
+      if (!resultBlob) {
+        uploadNote.textContent = 'Patching MP4 container in browser (Lossless)…';
+        await new Promise(r => setTimeout(r, 200));
+        const arrayBuf = await currentFile.arrayBuffer();
+        const { buffer, count } = patchMp4Buffer(arrayBuf, detectedFps);
+        resultBlob = new Blob([buffer], { type: 'video/mp4' });
+      }
+
       if (outputBlobUrl) URL.revokeObjectURL(outputBlobUrl);
       outputBlobUrl = URL.createObjectURL(resultBlob);
 
@@ -184,14 +249,16 @@
       download.href = outputBlobUrl;
       download.download = finalName;
       download.style.display = 'block';
-      openFolderBtn.style.display = 'block';
+      if (usedServer && openFolderBtn) {
+        openFolderBtn.style.display = 'block';
+      }
       action.style.display = 'none';
 
       // Automatically trigger download
       download.click();
 
       showStage('ready');
-      uploadNote.textContent = 'Your optimized MP4 is ready in your Downloads folder!';
+      uploadNote.textContent = 'Your optimized MP4 is ready and downloading!';
     } catch (err) {
       showStage('error');
       uploadNote.textContent = 'Error: ' + err.message;
@@ -202,15 +269,17 @@
     }
   });
 
-  openFolderBtn.addEventListener('click', async () => {
-    try {
-      await fetch('/api/open_folder?id=' + encodeURIComponent(currentJobId || ''), { method: 'POST' });
-    } catch (e) {
-      alert('Could not open folder automatically.');
-    }
-  });
+  if (openFolderBtn) {
+    openFolderBtn.addEventListener('click', async () => {
+      try {
+        await fetch('/api/open_folder?id=' + encodeURIComponent(currentJobId || ''), { method: 'POST' });
+      } catch (e) {
+        alert('Could not open folder automatically.');
+      }
+    });
+  }
 
-  async function processUpload(file, mode) {
+  async function processUploadViaServer(file, mode) {
     const initRes = await fetch('/api/upload/jobs', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
