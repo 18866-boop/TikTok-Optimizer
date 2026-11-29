@@ -15,7 +15,6 @@ OUTPUT_DIR = os.path.join(os.path.expanduser("~"), "Downloads")
 os.makedirs(JOBS_DIR, exist_ok=True)
 os.makedirs(OUTPUT_DIR, exist_ok=True)
 
-# In-memory jobs tracking
 jobs = {}
 
 def get_video_info(video_path):
@@ -28,11 +27,12 @@ def get_video_info(video_path):
         video_path
     ]
     try:
-        out = subprocess.check_output(cmd, stderr=subprocess.DEVNULL).decode('utf-8').strip().split('\n')
-        codec = out[0] if len(out) > 0 else 'unknown'
-        width = int(out[1]) if len(out) > 1 and out[1].isdigit() else 0
-        height = int(out[2]) if len(out) > 2 and out[2].isdigit() else 0
-        fps_str = out[3] if len(out) > 3 else '60/1'
+        raw = subprocess.check_output(cmd, stderr=subprocess.DEVNULL).decode('utf-8')
+        lines = [x.strip() for x in raw.splitlines() if x.strip()]
+        codec = lines[0] if len(lines) > 0 else 'unknown'
+        width = int(lines[1]) if len(lines) > 1 and lines[1].isdigit() else 0
+        height = int(lines[2]) if len(lines) > 2 and lines[2].isdigit() else 0
+        fps_str = lines[3] if len(lines) > 3 else '60/1'
         if '/' in fps_str:
             num, den = map(int, fps_str.split('/'))
             fps = round(num / den, 2) if den else 60.0
@@ -41,57 +41,6 @@ def get_video_info(video_path):
         return {'codec': codec, 'width': width, 'height': height, 'fps': fps}
     except Exception:
         return {'codec': 'unknown', 'width': 0, 'height': 0, 'fps': 60.0}
-
-def patch_atom(atom_name, data, scale_factor):
-    count = 0
-    start = 0
-    atom_bytes = atom_name.encode("utf-8")
-
-    while True:
-        found = data.find(atom_bytes, start)
-        if found == -1:
-            break
-
-        header_offset = found - 4
-        if header_offset < 0:
-            start = found + 4
-            continue
-
-        box_size = int.from_bytes(data[header_offset : header_offset + 4], "big")
-        if box_size < 8:
-            start = found + 4
-            continue
-
-        version = data[header_offset + 8]
-
-        if version == 0:
-            timescale_offset = header_offset + 20
-            duration_offset = header_offset + 24
-            if duration_offset + 4 > header_offset + box_size:
-                start = found + 4
-                continue
-
-            old_timescale = int.from_bytes(data[timescale_offset : timescale_offset + 4], "big")
-            if old_timescale > 0:
-                new_timescale = max(1, int(old_timescale * scale_factor))
-                data[timescale_offset : timescale_offset + 4] = new_timescale.to_bytes(4, "big")
-                count += 1
-
-        elif version == 1:
-            timescale_offset = header_offset + 28
-            duration_offset = header_offset + 32
-            if duration_offset + 8 > header_offset + box_size:
-                start = found + 4
-                continue
-
-            old_timescale = int.from_bytes(data[timescale_offset : timescale_offset + 4], "big")
-            if old_timescale > 0:
-                new_timescale = max(1, int(old_timescale * scale_factor))
-                data[timescale_offset : timescale_offset + 4] = new_timescale.to_bytes(4, "big")
-                count += 1
-
-        start = found + 4
-    return count
 
 def run_job_process(job_id):
     job = jobs.get(job_id)
@@ -109,62 +58,50 @@ def run_job_process(job_id):
 
     try:
         info = get_video_info(raw_path)
-        actual_fps = info['fps'] if info['fps'] > 0 else 60.0
-        temp_enc = os.path.join(job['dir'], "temp_enc.mp4")
 
         if mode == '720':
+            # 720/60 preset
             cmd = [
                 "ffmpeg", "-y", "-i", raw_path,
                 "-vf", "scale=-2:1280",
                 "-r", "60",
-                "-c:v", "libx264", "-preset", "slow", "-crf", "18",
+                "-c:v", "libx264", "-preset", "fast", "-crf", "15",
                 "-pix_fmt", "yuv420p",
-                "-c:a", "aac", "-b:a", "192k",
+                "-c:a", "aac", "-b:a", "256k", "-ar", "48000",
                 "-movflags", "+faststart",
-                temp_enc
+                "-metadata", "artist=Patched by Syndicate - Lipchya",
+                out_path
             ]
             subprocess.run(cmd, check=True)
-            source_for_patch = temp_enc
-            actual_fps = 60.0
         else:
-            # HQ mode
-            if info['codec'].lower() in ['h264', 'avc1'] and raw_path.lower().endswith('.mp4'):
-                source_for_patch = raw_path
+            # Syndicate HQ: stream copy 100% 60fps lossless
+            if info['codec'].lower() in ['h264', 'avc1']:
+                cmd = [
+                    "ffmpeg", "-y", "-i", raw_path,
+                    "-c:v", "copy",
+                    "-c:a", "aac", "-b:a", "256k", "-ar", "48000",
+                    "-movflags", "+faststart",
+                    "-metadata", "artist=Patched by Syndicate - Lipchya",
+                    out_path
+                ]
+                subprocess.run(cmd, check=True)
             else:
                 cmd = [
                     "ffmpeg", "-y", "-i", raw_path,
-                    "-c:v", "libx264", "-preset", "slow", "-crf", "16",
+                    "-c:v", "libx264", "-preset", "fast", "-crf", "14",
                     "-pix_fmt", "yuv420p",
-                    "-c:a", "aac", "-b:a", "256k",
+                    "-c:a", "aac", "-b:a", "256k", "-ar", "48000",
                     "-movflags", "+faststart",
-                    temp_enc
+                    "-metadata", "artist=Patched by Syndicate - Lipchya",
+                    out_path
                 ]
                 subprocess.run(cmd, check=True)
-                source_for_patch = temp_enc
 
-        # Calculate timescale factor
-        scale_factor = 30.0 / actual_fps if actual_fps > 30.0 else 0.5
-        with open(source_for_patch, "rb") as f:
-            data = bytearray(f.read())
-
-        patch_atom("mvhd", data, scale_factor)
-        patch_atom("mdhd", data, scale_factor)
-
-        with open(out_path, "wb") as f:
-            f.write(data)
-
-        # Also copy directly to user Downloads for instant access
         try:
             shutil.copyfile(out_path, dest_download_path)
             job['saved_download_path'] = dest_download_path
         except:
             job['saved_download_path'] = out_path
-
-        if os.path.exists(temp_enc):
-            try:
-                os.remove(temp_enc)
-            except:
-                pass
 
         job['out_path'] = out_path
         job['filename'] = final_filename
@@ -220,14 +157,12 @@ class AppHandler(SimpleHTTPRequestHandler):
                 return
 
             if len(parts) == 4:
-                # GET /api/upload/jobs/<id>
                 self.send_json({
                     "state": job["state"],
                     "error": job.get("error", None)
                 })
                 return
             elif len(parts) == 5 and parts[4] == "result":
-                # GET /api/upload/jobs/<id>/result
                 out_path = job.get("out_path")
                 if not out_path or not os.path.exists(out_path):
                     self.send_error(404, "Result file not found")
@@ -256,7 +191,6 @@ class AppHandler(SimpleHTTPRequestHandler):
             job_dir = os.path.join(JOBS_DIR, job_id)
             os.makedirs(job_dir, exist_ok=True)
             raw_path = os.path.join(job_dir, "raw_video.mp4")
-            # Open file to prepare writing
             open(raw_path, "wb").close()
             jobs[job_id] = {
                 "id": job_id,
