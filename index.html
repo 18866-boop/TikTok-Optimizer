@@ -12,19 +12,21 @@
   <link rel="stylesheet" href="home-optimizer.css">
   <style>
     :root {
-      --bg-void: #09090b;
-      --bg-card: #111114;
-      --bg-elevated: #18181b;
-      --border-subtle: rgba(255, 255, 255, 0.10);
-      --accent-white: #ffffff;
-      --text-main: #fafafa;
-      --text-muted: #a1a1aa;
+      --bg-void: #0B0F2B;
+      --bg-card: #121742;
+      --bg-elevated: #1A1F5A;
+      --border-subtle: rgba(214, 217, 255, 0.14);
+      --accent-white: #F2F4FF;
+      --accent-indigo: #3A43D6;
+      --accent-soft: #8B8EFF;
+      --text-main: #F2F4FF;
+      --text-muted: rgba(214, 217, 255, 0.78);
     }
 
     * { box-sizing: border-box; }
 
     body {
-      background: #09090b;
+      background: #0B0F2B;
       color: var(--text-main);
       margin: 0;
       padding: 0;
@@ -61,7 +63,7 @@
       height: 30px;
       border-radius: 8px;
       background: #ffffff;
-      color: #09090b;
+      color: #0B0F2B;
       display: grid;
       place-items: center;
       font-weight: 900;
@@ -98,7 +100,7 @@
 
     .nav-btn.is-active {
       background: #ffffff;
-      color: #09090b;
+      color: #0B0F2B;
       border-color: #ffffff;
     }
 
@@ -153,7 +155,7 @@
       gap: 8px;
       padding: 7px 14px;
       border-radius: 999px;
-      background: #18181b;
+      background: #1A1F5A;
       border: 1px solid var(--border-subtle);
       font-size: 0.82rem;
       color: #a1a1aa;
@@ -208,7 +210,7 @@
       width: 52px;
       height: 52px;
       border-radius: 14px;
-      background: #18181b;
+      background: #1A1F5A;
       border: 1px solid var(--border-subtle);
       display: flex;
       align-items: center;
@@ -263,7 +265,7 @@
     .clip-row span { font-size: 0.82rem; color: var(--text-muted); }
 
     #clearFile {
-      background: #18181b;
+      background: #1A1F5A;
       border: 1px solid var(--border-subtle);
       color: #d4d4d8;
       width: 30px;
@@ -275,7 +277,7 @@
       justify-content: center;
     }
 
-    #clearFile:hover { background: #ffffff; color: #09090b; }
+    #clearFile:hover { background: #ffffff; color: #0B0F2B; }
 
     .clip-details dl {
       display: grid;
@@ -345,7 +347,7 @@
     }
 
     .patch-modes input[type="radio"] { display: none; }
-    .patch-modes label.active { background: #ffffff; color: #09090b; }
+    .patch-modes label.active { background: #ffffff; color: #0B0F2B; }
 
     .checklist-card {
       padding: 13px 15px;
@@ -368,7 +370,7 @@
 
     .button-primary {
       background: #ffffff !important;
-      color: #09090b !important;
+      color: #0B0F2B !important;
       border: none;
       border-radius: 12px;
       padding: 14px 20px;
@@ -386,7 +388,7 @@
     .button-primary:disabled { opacity: 0.45; cursor: not-allowed; }
 
     .button-secondary {
-      background: #18181b;
+      background: #1A1F5A;
       color: #f4f4f5;
       border: 1px solid var(--border-subtle);
       border-radius: 12px;
@@ -406,7 +408,7 @@
     .plan-shortcut a:hover { color: #ffffff; border-color: #ffffff; }
 
     dialog {
-      background: #111114;
+      background: #121742;
       border: 1px solid rgba(255, 255, 255, 0.16);
       border-radius: 18px;
       color: #fff;
@@ -446,7 +448,7 @@
     }
 
     .ae-demo-tab:hover { border-color: #ffffff; color: #ffffff; }
-    .ae-demo-tab.active { background: #ffffff; color: #09090b; border-color: #ffffff; }
+    .ae-demo-tab.active { background: #ffffff; color: #0B0F2B; border-color: #ffffff; }
 
     .ae-demo-copy h2 { margin: 0 0 10px; font-size: 1.45rem; font-weight: 700; color: #ffffff; }
     .ae-demo-copy p { margin: 0 0 18px; font-size: 0.92rem; line-height: 1.65; color: #a1a1aa; max-width: 440px; }
@@ -469,7 +471,7 @@
 
     .ae-pill-white {
       background: #ffffff;
-      color: #09090b;
+      color: #0B0F2B;
       border: none;
       padding: 13px 28px;
       font-size: 0.94rem;
@@ -536,7 +538,7 @@
       bottom: -2px;
       height: 140%;
       z-index: 1;
-      background: var(--liquid-next, #18181b);
+      background: var(--liquid-next, #1A1F5A);
       transform: translateY(108%);
       transition: transform 0.58s cubic-bezier(0.22, 1, 0.36, 1);
       pointer-events: none;
@@ -575,7 +577,7 @@
 
     .liquid-btn.is-next-light.is-rising .liquid-label,
     .liquid-btn.is-next-light:hover:not(:disabled) .liquid-label {
-      color: #09090b;
+      color: #0B0F2B;
     }
 
     .liquid-btn.is-swapping .liquid-label {
