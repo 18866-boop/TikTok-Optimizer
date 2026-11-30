@@ -51,6 +51,70 @@
     progressFill.style.width = Math.max(0, Math.min(100, pct)) + '%';
   }
 
+  // Generate a real playable 9:16 animated demo video for Interactive Web Demo mode
+  async function createDemoClipFile(compName) {
+    const canvas = document.createElement('canvas');
+    canvas.width = 360;
+    canvas.height = 640;
+    const ctx = canvas.getContext('2d');
+    const stream = canvas.captureStream ? canvas.captureStream(30) : null;
+    if (!stream || typeof MediaRecorder === 'undefined') {
+      return new File([new Uint8Array(1024)], `${compName}_demo.mp4`, { type: 'video/mp4' });
+    }
+    const mime = MediaRecorder.isTypeSupported('video/webm;codecs=vp9')
+      ? 'video/webm;codecs=vp9'
+      : 'video/webm';
+    const recorder = new MediaRecorder(stream, { mimeType: mime });
+    const chunks = [];
+    recorder.ondataavailable = e => { if (e.data && e.data.size > 0) chunks.push(e.data); };
+
+    let frame = 0;
+    const totalFrames = 36;
+    recorder.start();
+    await new Promise(resolve => {
+      const timer = setInterval(() => {
+        const t = frame / totalFrames;
+        const grad = ctx.createLinearGradient(0, 0, 360, 640);
+        grad.addColorStop(0, '#070912');
+        grad.addColorStop(0.5, '#0c1c2c');
+        grad.addColorStop(1, '#1a0918');
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, 0, 360, 640);
+
+        // Animated glowing rings
+        ctx.strokeStyle = '#00f2ea';
+        ctx.lineWidth = 4;
+        ctx.beginPath();
+        ctx.arc(180, 300, 60 + Math.sin(t * Math.PI * 2) * 18, 0, Math.PI * 2);
+        ctx.stroke();
+
+        ctx.strokeStyle = '#ff0050';
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.arc(180, 300, 88 + Math.cos(t * Math.PI * 2) * 14, 0, Math.PI * 2);
+        ctx.stroke();
+
+        ctx.fillStyle = '#ffffff';
+        ctx.font = 'bold 22px -apple-system, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('TikTok Optimizer', 180, 440);
+        ctx.fillStyle = '#00f2ea';
+        ctx.font = 'bold 14px -apple-system, sans-serif';
+        ctx.fillText(`${simComp.width}×${simComp.height} • ${simComp.fps}fps DEMO`, 180, 470);
+
+        frame++;
+        if (frame >= totalFrames) {
+          clearInterval(timer);
+          recorder.onstop = resolve;
+          recorder.stop();
+        }
+      }, 33);
+    });
+
+    const blob = new Blob(chunks, { type: mime });
+    return new File([blob], `${compName}_demo.mp4`, { type: 'video/mp4' });
+  }
+
   function evalJSX(script) {
     if (isCEP) {
       return new Promise((resolve) => {
@@ -419,10 +483,30 @@
 
   renderOptBtn.addEventListener('click', async () => {
     renderOptBtn.disabled = true;
-    jobStateEl.textContent = isCEP ? 'Rendering…' : 'Demo';
-    setProgress(30);
-    aeStatusEl.textContent = isCEP ? 'กำลัง Render Active Comp ใน After Effects…' : 'กำลังตรวจสอบ Active Comp…';
+    jobStateEl.textContent = 'Rendering…';
+    setProgress(25);
+    aeStatusEl.textContent = isCEP
+      ? 'กำลัง Render Active Comp ใน After Effects…'
+      : 'Demo: กำลังจำลอง Render Active Comp (9:16)…';
     try {
+      if (!isCEP) {
+        for (const pct of [40, 65, 85]) {
+          setProgress(pct);
+          await new Promise(r => setTimeout(r, 220));
+        }
+        const demoFile = await createDemoClipFile(simComp.name);
+        await loadFileIntoPreview(null, demoFile);
+        el('clipDimensions').textContent = `${simComp.width} × ${simComp.height}`;
+        el('clipFps').textContent = `${simComp.fps} fps`;
+        el('clipDuration').textContent = '0:15';
+        el('clipBitrate').textContent = '12.40 Mbps';
+        el('clipCodec').textContent = 'H.264';
+        previewBadge.textContent = `${simComp.width}×${simComp.height} • ${simComp.fps}fps (DEMO)`;
+        preview.loop = true;
+        preview.play().catch(() => {});
+        aeStatusEl.textContent = 'Demo Render เสร็จแล้ว! กด Optimize video เพื่อทดสอบผลลัพธ์ได้เลย';
+        return;
+      }
       const outDir = getDownloadsDir().replace(/\\/g, '/');
       const res = JSON.parse(await evalJSX(`queueActiveCompAndRender("${outDir}")`));
       if (!res.ok) throw new Error(res.error || 'Render failed');
@@ -439,10 +523,27 @@
 
   lastRenderBtn.addEventListener('click', async () => {
     try {
+      if (!isCEP) {
+        lastRenderBtn.disabled = true;
+        aeStatusEl.textContent = 'Demo: กำลังโหลดคลิปล่าสุดจาก Render Queue…';
+        const demoFile = await createDemoClipFile(simComp.name);
+        await loadFileIntoPreview(null, demoFile);
+        el('clipDimensions').textContent = `${simComp.width} × ${simComp.height}`;
+        el('clipFps').textContent = `${simComp.fps} fps`;
+        el('clipDuration').textContent = '0:15';
+        el('clipBitrate').textContent = '12.40 Mbps';
+        el('clipCodec').textContent = 'H.264';
+        previewBadge.textContent = `${simComp.width}×${simComp.height} • ${simComp.fps}fps (DEMO)`;
+        preview.loop = true;
+        preview.play().catch(() => {});
+        lastRenderBtn.disabled = false;
+        return;
+      }
       const res = JSON.parse(await evalJSX('getLastRenderedFile()'));
       if (!res.ok) throw new Error(res.error || 'Not found');
       await loadFileIntoPreview(res.file);
     } catch (err) {
+      lastRenderBtn.disabled = false;
       aeStatusEl.textContent = err.message;
     }
   });
