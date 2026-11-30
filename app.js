@@ -445,8 +445,21 @@
   if (el('closeDialog')) el('closeDialog').addEventListener('click', () => plansDialog.close());
   if (el('dialogOk')) el('dialogOk').addEventListener('click', () => plansDialog.close());
 
-  const aeDialog = el('aeDialog');
-  if (el('aeModalBtn')) el('aeModalBtn').addEventListener('click', () => aeDialog.showModal());
-  if (el('aeShortcutLink')) el('aeShortcutLink').addEventListener('click', () => aeDialog.showModal());
-  if (el('closeAeDialog')) el('closeAeDialog').addEventListener('click', () => aeDialog.close());
+  const webStudioView = el('webStudioView');
+  const aePreviewView = el('aePreviewView');
+  const tabWebBtn = el('tabWebBtn');
+  const aeModalBtn = el('aeModalBtn');
+
+  function switchView(viewName) {
+    const isAE = viewName === 'ae';
+    if (webStudioView) webStudioView.style.display = isAE ? 'none' : 'grid';
+    if (aePreviewView) aePreviewView.style.display = isAE ? 'block' : 'none';
+    if (tabWebBtn) tabWebBtn.classList.toggle('is-active', !isAE);
+    if (aeModalBtn) aeModalBtn.classList.toggle('is-active', isAE);
+  }
+
+  if (tabWebBtn) tabWebBtn.addEventListener('click', () => switchView('web'));
+  if (aeModalBtn) aeModalBtn.addEventListener('click', () => switchView('ae'));
+  if (el('aeShortcutLink')) el('aeShortcutLink').addEventListener('click', () => switchView('ae'));
+  if (el('backToWebBtn')) el('backToWebBtn').addEventListener('click', () => switchView('web'));
 })();
