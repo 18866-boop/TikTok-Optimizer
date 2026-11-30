@@ -1,0 +1,195 @@
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  width: 340px;
+  background: #07080d;
+  color: #f4f6fa;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+}
+
+.ext-shell {
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  background:
+    radial-gradient(280px 140px at 10% 0%, rgba(0, 242, 234, 0.12), transparent 70%),
+    radial-gradient(240px 140px at 90% 0%, rgba(255, 0, 80, 0.10), transparent 70%),
+    #07080d;
+}
+
+.ext-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.ext-brand {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.95rem;
+}
+
+.ext-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #00f2ea;
+  box-shadow: 0 0 10px rgba(0, 242, 234, 0.8);
+}
+
+.ext-badge {
+  font-size: 0.7rem;
+  font-weight: 700;
+  color: #32d74b;
+  background: rgba(50, 215, 75, 0.12);
+  border: 1px solid rgba(50, 215, 75, 0.3);
+  padding: 3px 8px;
+  border-radius: 999px;
+}
+
+.ext-dropzone {
+  position: relative;
+  border: 1.5px dashed rgba(255, 255, 255, 0.18);
+  border-radius: 14px;
+  padding: 18px 12px;
+  text-align: center;
+  background: rgba(255, 255, 255, 0.03);
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  transition: all 0.2s ease;
+}
+
+.ext-dropzone:hover, .ext-dropzone.drag {
+  border-color: #00f2ea;
+  background: rgba(0, 242, 234, 0.06);
+}
+
+.ext-dropzone input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.ext-icon {
+  width: 32px;
+  height: 32px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.08);
+  display: grid;
+  place-items: center;
+  font-weight: 700;
+  margin-bottom: 4px;
+}
+
+.ext-dropzone strong {
+  font-size: 0.88rem;
+  max-width: 280px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ext-dropzone span {
+  font-size: 0.75rem;
+  color: #8e93a4;
+}
+
+.ext-stats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  padding: 10px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  text-align: center;
+}
+
+.ext-stats span {
+  display: block;
+  font-size: 0.68rem;
+  color: #8e93a4;
+}
+
+.ext-stats strong {
+  font-size: 0.8rem;
+  color: #fff;
+}
+
+.ext-modes {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 4px;
+  background: #12141c;
+  padding: 4px;
+  border-radius: 11px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.mode-btn {
+  border: none;
+  background: transparent;
+  color: #8e93a4;
+  padding: 8px 4px;
+  border-radius: 8px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.mode-btn.active {
+  background: #f4f6fa;
+  color: #07080d;
+}
+
+.ext-status {
+  font-size: 0.76rem;
+  color: #a5aab8;
+  line-height: 1.4;
+}
+
+.ext-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.btn-primary {
+  width: 100%;
+  border: none;
+  border-radius: 11px;
+  padding: 11px;
+  font-size: 0.86rem;
+  font-weight: 700;
+  color: #fff;
+  background: linear-gradient(135deg, #0071e3, #00a2ff);
+  cursor: pointer;
+}
+
+.btn-primary:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.btn-ghost {
+  width: 100%;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 11px;
+  padding: 9px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: #d6dae6;
+  background: rgba(255, 255, 255, 0.04);
+  cursor: pointer;
+}
+
+.btn-ghost:hover {
+  background: rgba(255, 255, 255, 0.09);
+}

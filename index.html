@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>TikTok Optimizer</title>
+  <title>TikTok Optimizer — Web Studio</title>
   <link rel="icon" type="image/svg+xml" href="seven-flame.svg">
   <link rel="stylesheet" href="styles.css">
   <link rel="stylesheet" href="upload-layout.css">
@@ -11,75 +11,211 @@
   <link rel="stylesheet" href="suite-nav.css">
   <link rel="stylesheet" href="home-optimizer.css">
   <style>
+    :root {
+      --bg-void: #050609;
+      --bg-card: rgba(15, 17, 23, 0.84);
+      --bg-elevated: rgba(24, 27, 36, 0.9);
+      --border-subtle: rgba(255, 255, 255, 0.08);
+      --border-glow: rgba(0, 242, 234, 0.35);
+      --accent-cyan: #00f2ea;
+      --accent-pink: #ff0050;
+      --accent-blue: #0a84ff;
+      --accent-green: #32d74b;
+      --text-main: #f5f7fa;
+      --text-muted: #8e93a4;
+    }
+
+    * { box-sizing: border-box; }
+
     body {
-      background: #050608;
-      color: #f6f7fa;
+      background:
+        radial-gradient(800px 420px at 12% -5%, rgba(0, 242, 234, 0.10), transparent 60%),
+        radial-gradient(760px 420px at 88% 0%, rgba(255, 0, 80, 0.10), transparent 60%),
+        var(--bg-void);
+      color: var(--text-main);
       margin: 0;
       padding: 0;
       min-height: 100vh;
       display: flex;
       flex-direction: column;
-      justify-content: center;
       align-items: center;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
       overflow-x: hidden;
       user-select: none;
     }
-    .app-container {
-      width: min(94vw, 1040px);
-      margin: 20px auto;
-      padding: 30px;
-      box-sizing: border-box;
+
+    .top-nav {
+      width: min(94vw, 1080px);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 20px 0 8px;
+      gap: 12px;
     }
+
+    .brand-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      font-size: 0.95rem;
+      letter-spacing: -0.02em;
+      color: #fff;
+    }
+
+    .brand-logo {
+      width: 32px;
+      height: 32px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, rgba(0, 242, 234, 0.18), rgba(255, 0, 80, 0.18));
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      display: grid;
+      place-items: center;
+      box-shadow: 0 0 20px rgba(0, 242, 234, 0.16);
+    }
+
+    .brand-logo svg {
+      width: 18px;
+      height: 18px;
+    }
+
+    .nav-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .nav-btn {
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid var(--border-subtle);
+      color: #e5e7eb;
+      border-radius: 999px;
+      padding: 8px 14px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      transition: all 0.2s ease;
+    }
+
+    .nav-btn:hover {
+      background: rgba(255, 255, 255, 0.12);
+      border-color: rgba(255, 255, 255, 0.22);
+      transform: translateY(-1px);
+    }
+
+    .nav-btn.accent {
+      background: linear-gradient(135deg, rgba(0, 242, 234, 0.15), rgba(10, 132, 255, 0.18));
+      border-color: rgba(0, 242, 234, 0.35);
+      color: #e6fffe;
+    }
+
+    .app-container {
+      width: min(94vw, 1080px);
+      margin: 8px auto 40px;
+      padding: 28px;
+      background: var(--bg-card);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid var(--border-subtle);
+      border-radius: 26px;
+      box-shadow: 0 24px 80px rgba(0, 0, 0, 0.65);
+    }
+
     .patch-heading {
       display: flex;
       justify-content: space-between;
       align-items: flex-end;
-      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
-      padding-bottom: 24px;
-      margin-bottom: 28px;
+      flex-wrap: wrap;
+      gap: 16px;
+      border-bottom: 1px solid var(--border-subtle);
+      padding-bottom: 22px;
+      margin-bottom: 26px;
     }
+
+    .patch-copy .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--accent-cyan);
+      margin-bottom: 8px;
+    }
+
     .patch-copy h1 {
-      font-size: clamp(2.4rem, 4.2vw, 3.8rem);
+      font-size: clamp(2.1rem, 4vw, 3.4rem);
       font-weight: 800;
       letter-spacing: -0.05em;
       margin: 0;
-      line-height: 1;
-      color: #ffffff;
+      line-height: 1.02;
+      background: linear-gradient(95deg, #ffffff 30%, #b9f6f3 75%, #ffc4d6 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
     }
+
+    .patch-copy .subtitle {
+      margin: 8px 0 0;
+      font-size: 0.9rem;
+      color: var(--text-muted);
+    }
+
     .patch-engine {
-      display: flex;
+      display: inline-flex;
       align-items: center;
-      gap: 8px;
-      font-size: 0.92rem;
-      color: #9a9ca6;
+      gap: 10px;
+      padding: 8px 14px;
+      border-radius: 999px;
+      background: rgba(50, 215, 75, 0.08);
+      border: 1px solid rgba(50, 215, 75, 0.25);
+      font-size: 0.84rem;
+      color: #b7f5c4;
     }
+
     .patch-engine strong {
       display: inline-flex;
       align-items: center;
       gap: 7px;
-      color: #34c759;
-      font-weight: 600;
+      color: var(--accent-green);
+      font-weight: 700;
     }
+
     .patch-engine strong::before {
       content: "";
       width: 8px;
       height: 8px;
       border-radius: 50%;
-      background: #34c759;
-      box-shadow: 0 0 10px rgba(52, 199, 89, 0.6);
+      background: var(--accent-green);
+      box-shadow: 0 0 10px rgba(50, 215, 75, 0.8);
     }
+
     .patch-panel {
       display: grid;
-      grid-template-columns: minmax(0, 1.45fr) minmax(280px, 1fr);
-      gap: clamp(20px, 3.2vw, 44px);
+      grid-template-columns: minmax(0, 1.38fr) minmax(300px, 1fr);
+      gap: clamp(20px, 3vw, 36px);
       align-items: start;
     }
+
+    @media (max-width: 860px) {
+      .patch-panel {
+        grid-template-columns: 1fr;
+      }
+      .app-container {
+        padding: 20px;
+      }
+    }
+
     .dropzone {
-      border: 1px dashed rgba(255, 255, 255, 0.18);
-      border-radius: 18px;
-      min-height: 230px;
-      background: #0d0e12;
+      border: 1.5px dashed rgba(255, 255, 255, 0.16);
+      border-radius: 20px;
+      min-height: 270px;
+      background:
+        radial-gradient(circle, rgba(255, 255, 255, 0.06) 1px, transparent 1px) center / 18px 18px,
+        radial-gradient(ellipse at 50% 25%, rgba(0, 242, 234, 0.07), rgba(13, 15, 21, 0.95) 75%);
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -87,197 +223,101 @@
       cursor: pointer;
       transition: all 0.25s ease;
       position: relative;
+      padding: 24px;
+      text-align: center;
     }
+
     .dropzone:hover, .dropzone.is-dragover {
-      border-color: #0071e3;
-      background: #11131a;
-      box-shadow: 0 0 24px rgba(0, 113, 227, 0.15);
+      border-color: var(--accent-cyan);
+      box-shadow: 0 0 32px rgba(0, 242, 234, 0.15), inset 0 0 24px rgba(0, 242, 234, 0.05);
+      transform: translateY(-1px);
     }
+
     .dropzone input[type="file"] {
       position: absolute;
       inset: 0;
       opacity: 0;
       cursor: pointer;
     }
+
     .optimizer-icon {
-      width: 48px;
-      height: 48px;
-      border-radius: 12px;
-      background: rgba(255, 255, 255, 0.05);
+      width: 56px;
+      height: 56px;
+      border-radius: 16px;
+      background: linear-gradient(135deg, rgba(0, 242, 234, 0.16), rgba(255, 0, 80, 0.14));
+      border: 1px solid rgba(255, 255, 255, 0.12);
       display: flex;
       align-items: center;
       justify-content: center;
-      margin-bottom: 14px;
-      color: #b0b3bf;
+      margin-bottom: 16px;
+      color: #ffffff;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
     }
+
     .dropzone strong {
-      font-size: 1.15rem;
-      font-weight: 600;
+      font-size: 1.18rem;
+      font-weight: 700;
       margin-bottom: 6px;
       color: #ffffff;
     }
+
     .dropzone span#browseLimit {
-      font-size: 0.85rem;
-      color: #7b7e89;
+      font-size: 0.84rem;
+      color: var(--text-muted);
     }
-    .clip-controls {
-      display: flex;
-      flex-direction: column;
-      gap: 18px;
-    }
-    .job-status {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding-bottom: 14px;
-      border-bottom: 1px solid rgba(255, 255, 255, 0.09);
-    }
-    .job-caption {
-      display: flex;
-      justify-content: space-between;
-      width: 100%;
-      align-items: center;
-    }
-    .job-caption span {
-      font-size: 0.88rem;
-      color: #8b8e99;
-    }
-    .job-caption strong {
-      font-size: 0.95rem;
-      font-weight: 600;
-      color: #ffffff;
-    }
-    .mode-setting {
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
-    .mode-setting > span {
-      font-size: 0.88rem;
-      color: #ffffff;
-      font-weight: 600;
-    }
-    .patch-modes {
-      display: flex;
-      background: #14161c;
-      border-radius: 12px;
-      padding: 4px;
-      border: 1px solid rgba(255, 255, 255, 0.08);
-      margin: 0;
-      box-sizing: border-box;
-    }
-    .patch-modes label {
-      flex: 1;
-      text-align: center;
-      padding: 10px 16px;
-      font-size: 0.9rem;
-      font-weight: 600;
-      border-radius: 9px;
-      cursor: pointer;
-      color: #a2a5b0;
-      transition: all 0.2s cubic-bezier(0.2, 0.8, 0.2, 1);
-      user-select: none;
-    }
-    .patch-modes input[type="radio"] {
-      display: none;
-    }
-    .patch-modes label.active {
-      background: #f6f7fa;
-      color: #050608;
-      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.4);
-    }
-    .export-info {
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-      font-size: 0.82rem;
-      color: #838692;
-      line-height: 1.45;
-      margin-top: 4px;
-    }
-    .export-info p {
-      margin: 0;
-    }
-    #quotaNote {
-      font-weight: 600;
-      color: #e2e4ec;
-    }
-    .button-primary {
-      background: #0071e3 !important;
-      color: #ffffff !important;
-      border: none;
-      border-radius: 12px;
-      padding: 14px 20px;
-      font-size: 0.95rem;
-      font-weight: 600;
-      cursor: pointer;
-      width: 100%;
-      text-align: center;
-      transition: all 0.2s ease;
-      display: inline-block;
-      box-sizing: border-box;
-      text-decoration: none;
-    }
-    .button-primary:hover:not(:disabled) {
-      background: #0077ed !important;
-      transform: translateY(-1px);
-      box-shadow: 0 4px 16px rgba(0, 113, 227, 0.4);
-    }
-    .button-primary:disabled {
-      opacity: 0.55;
-      cursor: not-allowed;
-    }
-    .button-secondary {
-      background: #1c1d24;
-      color: #e2e4ec;
-      border: 1px solid rgba(255, 255, 255, 0.1);
-      border-radius: 12px;
-      padding: 12px 18px;
-      font-size: 0.9rem;
-      font-weight: 600;
-      cursor: pointer;
-      width: 100%;
-      text-align: center;
-      margin-top: 8px;
-      transition: all 0.2s ease;
-    }
-    .button-secondary:hover {
-      background: #252732;
-      color: #ffffff;
-    }
-    .plan-shortcut {
-      margin-top: 28px;
-    }
-    .plan-shortcut a {
-      color: #8b8e99;
-      text-decoration: none;
-      font-size: 0.88rem;
-      display: inline-flex;
-      align-items: center;
-      gap: 4px;
-      border-bottom: 1px solid rgba(255, 255, 255, 0.2);
-      padding-bottom: 2px;
-      cursor: pointer;
-    }
-    .plan-shortcut a:hover {
-      color: #ffffff;
-      border-color: #ffffff;
-    }
-    /* Chosen file panel */
+
+    /* Chosen file & Preview */
     .chosen-file {
-      border: 1px solid rgba(255, 255, 255, 0.1);
-      border-radius: 18px;
-      padding: 22px;
-      background: #0d0e12;
+      border: 1px solid var(--border-subtle);
+      border-radius: 20px;
+      padding: 18px;
+      background: rgba(12, 14, 19, 0.95);
       display: flex;
       flex-direction: column;
-      gap: 16px;
+      gap: 14px;
     }
+
+    .preview-wrap {
+      position: relative;
+      width: 100%;
+      border-radius: 14px;
+      overflow: hidden;
+      background: #050608;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      max-height: 240px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .preview-wrap video {
+      width: 100%;
+      max-height: 240px;
+      object-fit: contain;
+      display: block;
+    }
+
+    .preview-badge {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(5, 6, 9, 0.78);
+      backdrop-filter: blur(8px);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--accent-cyan);
+    }
+
     .clip-row {
       display: flex;
       justify-content: space-between;
       align-items: center;
+      gap: 12px;
     }
+
     .clip-row strong {
       font-size: 0.98rem;
       color: #ffffff;
@@ -287,90 +327,334 @@
       text-overflow: ellipsis;
       white-space: nowrap;
     }
+
     .clip-row span {
       font-size: 0.82rem;
-      color: #7b7e89;
+      color: var(--text-muted);
     }
+
     #clearFile {
       background: rgba(255, 255, 255, 0.08);
       border: none;
       color: #a2a5b0;
-      width: 28px;
-      height: 28px;
+      width: 30px;
+      height: 30px;
       border-radius: 50%;
       cursor: pointer;
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 1rem;
+      font-size: 0.95rem;
       transition: all 0.2s;
+      flex-shrink: 0;
     }
+
     #clearFile:hover {
-      background: rgba(255, 255, 255, 0.16);
-      color: #ffffff;
+      background: rgba(255, 59, 48, 0.25);
+      color: #ff6961;
     }
+
     .clip-details dl {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
       gap: 12px;
-      margin: 12px 0;
+      margin: 0 0 12px;
       padding: 14px;
-      background: #14151a;
-      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid rgba(255, 255, 255, 0.05);
+      border-radius: 14px;
     }
+
     .clip-details dl dt {
-      font-size: 0.76rem;
-      color: #7b7e89;
+      font-size: 0.74rem;
+      color: var(--text-muted);
       margin-bottom: 3px;
     }
+
     .clip-details dl dd {
       margin: 0;
       font-size: 0.9rem;
-      font-weight: 600;
-      color: #e2e4ec;
+      font-weight: 700;
+      color: #f3f4f6;
     }
+
     .clip-verdict {
       padding: 12px 14px;
-      border-radius: 10px;
-      background: rgba(52, 199, 89, 0.08);
-      border: 1px solid rgba(52, 199, 89, 0.25);
+      border-radius: 12px;
+      background: rgba(50, 215, 75, 0.08);
+      border: 1px solid rgba(50, 215, 75, 0.24);
     }
+
     .clip-verdict strong {
       font-size: 0.88rem;
-      color: #34c759;
+      color: var(--accent-green);
       display: block;
       margin-bottom: 4px;
     }
+
     .clip-verdict p {
       margin: 0;
-      font-size: 0.82rem;
-      color: #a9dfbf;
-      line-height: 1.4;
+      font-size: 0.81rem;
+      color: #b7f5c4;
+      line-height: 1.45;
     }
+
+    /* Controls column */
+    .clip-controls {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .job-status {
+      padding: 14px 16px;
+      border-radius: 14px;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-subtle);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .job-caption {
+      display: flex;
+      justify-content: space-between;
+      width: 100%;
+      align-items: center;
+    }
+
+    .job-caption span {
+      font-size: 0.84rem;
+      color: var(--text-muted);
+    }
+
+    .job-caption strong {
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: #ffffff;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 5px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.08);
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      width: 0%;
+      height: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--accent-cyan), var(--accent-blue), var(--accent-pink));
+      transition: width 0.28s ease;
+    }
+
+    .mode-setting {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .mode-setting > span {
+      font-size: 0.86rem;
+      color: #ffffff;
+      font-weight: 600;
+    }
+
+    .patch-modes {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      background: #12141b;
+      border-radius: 13px;
+      padding: 4px;
+      border: 1px solid var(--border-subtle);
+      gap: 4px;
+    }
+
+    .patch-modes label {
+      text-align: center;
+      padding: 10px 8px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      border-radius: 9px;
+      cursor: pointer;
+      color: var(--text-muted);
+      transition: all 0.2s cubic-bezier(0.2, 0.8, 0.2, 1);
+    }
+
+    .patch-modes input[type="radio"] { display: none; }
+
+    .patch-modes label.active {
+      background: #f5f7fa;
+      color: #050609;
+      box-shadow: 0 2px 12px rgba(0, 0, 0, 0.45);
+    }
+
+    .checklist-card {
+      padding: 13px 15px;
+      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.025);
+      border: 1px solid var(--border-subtle);
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      font-size: 0.8rem;
+      color: #c5c9d6;
+    }
+
+    .check-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .check-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--accent-cyan);
+      flex-shrink: 0;
+    }
+
+    .export-info {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      line-height: 1.45;
+    }
+
+    .export-info p { margin: 0; }
+    #quotaNote { font-weight: 600; color: #e2e4ec; }
+
+    .button-primary {
+      background: linear-gradient(135deg, #0071e3, #00a2ff) !important;
+      color: #ffffff !important;
+      border: none;
+      border-radius: 13px;
+      padding: 14px 20px;
+      font-size: 0.95rem;
+      font-weight: 700;
+      cursor: pointer;
+      width: 100%;
+      text-align: center;
+      transition: all 0.2s ease;
+      display: inline-block;
+      text-decoration: none;
+    }
+
+    .button-primary:hover:not(:disabled) {
+      transform: translateY(-1px);
+      box-shadow: 0 6px 22px rgba(0, 140, 255, 0.42);
+    }
+
+    .button-primary:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    .button-secondary {
+      background: #1a1d26;
+      color: #e2e4ec;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 13px;
+      padding: 12px 18px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+      width: 100%;
+      text-align: center;
+      margin-top: 8px;
+      transition: all 0.2s ease;
+    }
+
+    .button-secondary:hover {
+      background: #242834;
+      color: #ffffff;
+    }
+
+    .plan-shortcut {
+      margin-top: 18px;
+      display: flex;
+      gap: 18px;
+      flex-wrap: wrap;
+    }
+
+    .plan-shortcut a {
+      color: var(--text-muted);
+      text-decoration: none;
+      font-size: 0.84rem;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.18);
+      padding-bottom: 2px;
+      cursor: pointer;
+    }
+
+    .plan-shortcut a:hover {
+      color: #ffffff;
+      border-color: #ffffff;
+    }
+
     dialog {
-      background: #121318;
+      background: #11131a;
       border: 1px solid rgba(255, 255, 255, 0.15);
       border-radius: 20px;
       color: #fff;
-      padding: 28px;
-      max-width: 440px;
-      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.8);
+      padding: 26px;
+      max-width: 480px;
+      width: calc(100vw - 32px);
+      box-shadow: 0 24px 70px rgba(0, 0, 0, 0.85);
     }
+
     dialog::backdrop {
-      background: rgba(0, 0, 0, 0.65);
-      backdrop-filter: blur(4px);
+      background: rgba(0, 0, 0, 0.7);
+      backdrop-filter: blur(6px);
+    }
+
+    .step-list {
+      margin: 12px 0 18px;
+      padding-left: 18px;
+      color: #c5c9d6;
+      font-size: 0.86rem;
+      line-height: 1.65;
+    }
+
+    .step-list code {
+      background: rgba(255, 255, 255, 0.09);
+      padding: 2px 6px;
+      border-radius: 6px;
+      color: var(--accent-cyan);
+      font-size: 0.82rem;
     }
   </style>
 </head>
 <body>
 
+<nav class="top-nav">
+  <div class="brand-pill">
+    <div class="brand-logo">
+      <svg viewBox="0 0 32 32" xmlns="http://www.w3.org/2000/svg">
+        <path fill="#00f2ea" d="M22.8 1.4c-.2 6-2.8 9-7 13.1 4.1-.8 7.3-3.6 10.3-7.3-.6 4-1.1 6.2-2.8 9.1l5.2-4.5c-1.5 9.9-6.3 16.2-14.9 18.7 4.7-4.9 6.7-8.1 7.4-12.1-2.9 3.8-6.6 4.7-9.2 8.7-.6 1-1 2-1.2 3C4.4 27.7 2.8 22 5 16.1c.9-2.3 2.3-4.4 3.2-6.9-.1 3.3-.1 5.6 1 7.6C11.3 10.9 18.1 8.4 22.8 1.4Z"/>
+      </svg>
+    </div>
+    <span>TikTok Optimizer</span>
+  </div>
+  <div class="nav-actions">
+    <button type="button" class="nav-btn accent" id="extModalBtn">Chrome Extension</button>
+    <button type="button" class="nav-btn" id="plansModalLink">Engine Info</button>
+  </div>
+</nav>
+
 <div class="app-container">
   <header class="patch-heading">
     <div class="patch-copy">
+      <div class="eyebrow">Web Studio • Client-Side MP4 Engine</div>
       <h1>TikTok Optimizer</h1>
+      <p class="subtitle">จัดเรียง MP4 Faststart, แพตช์ Timescale และตรวจสเปคก่อนลง TikTok Studio — ทำงานในเบราว์เซอร์ 100%</p>
     </div>
     <div class="patch-engine">
-      <span>สถานะระบบ</span>
+      <span>Engine</span>
       <strong id="engine">Ready</strong>
     </div>
   </header>
@@ -381,7 +665,7 @@
       <label class="dropzone" id="dropzone" for="clipFile">
         <input id="clipFile" type="file" accept=".mp4,.mov,.m4v,.mkv,.webm,.avi">
         <div class="optimizer-icon">
-          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
             <path d="M12 15V3m-5 5 5-5 5 5M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"></path>
           </svg>
         </div>
@@ -390,7 +674,11 @@
       </label>
 
       <div class="chosen-file" id="chosenFile" style="display: none;">
-        <video id="clipPreview" style="display: none;" preload="metadata" muted></video>
+        <div class="preview-wrap">
+          <video id="clipPreview" controls playsinline muted preload="metadata"></video>
+          <span class="preview-badge" id="previewBadge">Preview</span>
+        </div>
+
         <div class="clip-row">
           <div>
             <strong id="chosenName">—</strong>
@@ -410,13 +698,13 @@
           </dl>
           <div class="clip-verdict">
             <strong id="clipVerdict">ผ่านการตรวจของแพตช์</strong>
-            <p id="clipReason">ขนาด ความละเอียด เฟรมเรตตรงเกณฑ์ โหมดนี้จะก็อปปี้สตรีมวิดีโอ</p>
+            <p id="clipReason">ขนาด ความละเอียด เฟรมเรตตรงเกณฑ์ โหมดนี้จะจัดเรียง MP4 Faststart และคงคุณภาพเต็มบิตเรต</p>
           </div>
         </div>
       </div>
 
       <div class="plan-shortcut">
-        <a id="plansModalLink">ดูแพ็กเกจทั้งหมด →</a>
+        <a id="extShortcutLink">ติดตั้ง Chrome Extension ของเรา →</a>
       </div>
     </div>
 
@@ -424,8 +712,11 @@
     <div class="clip-controls">
       <div class="job-status">
         <div class="job-caption">
-          <span>สถานะคลิป</span>
+          <span>สถานะการทำงาน</span>
           <strong id="jobState">Awaiting video</strong>
+        </div>
+        <div class="progress-track">
+          <div class="progress-fill" id="progressFill"></div>
         </div>
       </div>
 
@@ -438,7 +729,16 @@
           <label id="modeHQLabel" class="active">
             <input type="radio" name="mode" value="hq" checked> Syndicate HQ
           </label>
+          <label id="mode120Label">
+            <input type="radio" name="mode" value="120"> 120fps Patch
+          </label>
         </div>
+      </div>
+
+      <div class="checklist-card">
+        <div class="check-item"><span class="check-dot"></span><span>Faststart Atom (`moov` before `mdat` + `stco`/`co64`)</span></div>
+        <div class="check-item"><span class="check-dot"></span><span>คงเฟรมเรต 60fps / Timescale Bypass ไม่ลดคุณภาพ</span></div>
+        <div class="check-item"><span class="check-dot"></span><span>รองรับ Chrome Extension ช่วยอัปโหลดบน TikTok Studio</span></div>
       </div>
 
       <div class="export-info">
@@ -448,35 +748,53 @@
 
       <div class="export-actions">
         <button class="button-primary patch-button" id="patchButton" type="button">Choose a video</button>
-        <a hidden class="button-primary patch-button" id="downloadClip" download style="display: none; margin-top: 8px;">Download video</a>
-        <button type="button" class="button-secondary" id="openFolderBtn" style="display: none;">📁 เปิดโฟลเดอร์ผลลัพธ์ (Downloads)</button>
+        <a hidden class="button-primary patch-button" id="downloadClip" download style="display: none; margin-top: 8px;">Download optimized video</a>
+        <button type="button" class="button-secondary" id="openFolderBtn" style="display: none;">เปิดโฟลเดอร์ผลลัพธ์ (Downloads)</button>
       </div>
     </div>
   </main>
 </div>
 
-<!-- Modal for Plans -->
+<!-- Modal: Engine Info -->
 <dialog id="plansDialog">
-  <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
-    <h3 style="margin: 0; font-size: 1.25rem;">แพ็กเกจ Optimizer</h3>
+  <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px;">
+    <h3 style="margin: 0; font-size: 1.2rem;">TikTok Optimizer Engine</h3>
     <button type="button" id="closeDialog" style="background: none; border: none; color: #aaa; font-size: 1.2rem; cursor: pointer;">✕</button>
   </div>
-  <p style="color: #999; font-size: 0.88rem; line-height: 1.5; margin-bottom: 20px;">
-    เครื่องนี้ทำงานบน <strong>Local Offline Pro Engine</strong> คุณสามารถปรับคลิปได้<strong>ไม่จำกัดจำนวนครั้ง</strong> โดยไม่มีการเรียกเก็บเงินหรือจำกัด 3 ครั้งต่อวัน!
+  <p style="color: #9ea3b4; font-size: 0.88rem; line-height: 1.55; margin-bottom: 16px;">
+    ทำงานบน <strong>Browser Pro Engine</strong> ปรับไฟล์ได้<strong>ไม่จำกัดจำนวนครั้ง</strong> ไม่จำกัดขนาด และไฟล์ไม่ออกนอกเครื่องของคุณ
   </p>
-  <div style="display: flex; flex-direction: column; gap: 10px; margin-bottom: 20px;">
-    <div style="padding: 12px; background: #1a1c24; border-radius: 10px; border: 1px solid #34c759;">
-      <div style="display: flex; justify-content: space-between; font-weight: 600;">
-        <span>Offline VIP (เครื่องนี้)</span>
-        <span style="color: #34c759;">เปิดใช้งานอยู่</span>
-      </div>
-      <div style="font-size: 0.8rem; color: #888; margin-top: 4px;">ขนาดไฟล์ไม่จำกัด · 4K/60/120fps · ปรับคลิปไม่จำกัด</div>
+  <div style="padding: 13px; background: #191c25; border-radius: 12px; border: 1px solid rgba(50, 215, 75, 0.4); margin-bottom: 18px;">
+    <div style="display: flex; justify-content: space-between; font-weight: 700;">
+      <span>Unlimited Web & Extension</span>
+      <span style="color: #32d74b;">Active</span>
     </div>
+    <div style="font-size: 0.8rem; color: #9ea3b4; margin-top: 4px;">MP4 Faststart (`stco`/`co64`) · Timescale Patch · H.264 Lossless</div>
   </div>
-  <button type="button" class="button-primary" id="dialogOk" style="width: 100%;">ตกลง</button>
+  <button type="button" class="button-primary" id="dialogOk">ตกลง</button>
 </dialog>
 
-<script src="clip-analysis.js?v=2.2"></script>
-<script src="app.js?v=2.2"></script>
+<!-- Modal: Chrome Extension Install -->
+<dialog id="extDialog">
+  <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
+    <h3 style="margin: 0; font-size: 1.2rem;">Chrome Extension (Our Edition)</h3>
+    <button type="button" id="closeExtDialog" style="background: none; border: none; color: #aaa; font-size: 1.2rem; cursor: pointer;">✕</button>
+  </div>
+  <p style="color: #9ea3b4; font-size: 0.86rem; line-height: 1.5; margin: 0;">
+    ตัวส่วนขยาย Chrome ของเราเอง ทำงานได้ทั้งจาก Popup บนแถบเบราว์เซอร์ และแสดง <strong>TikTok Studio HUD</strong> อัตโนมัติเมื่อเปิดหน้าอัปโหลดของ TikTok
+  </p>
+  <ol class="step-list">
+    <li>ดาวน์โหลดหรือเปิดโฟลเดอร์ <code>extension/</code> จากโปรเจ็คบน GitHub</li>
+    <li>เปิด Chrome แล้วไปที่ <code>chrome://extensions</code></li>
+    <li>เปิดสวิตช์ <strong>Developer mode</strong> (มุมขวาบน)</li>
+    <li>กด <strong>Load unpacked</strong> แล้วเลือกโฟลเดอร์ <code>extension/</code></li>
+  </ol>
+  <div style="display: flex; gap: 10px;">
+    <a class="button-primary" href="https://github.com/18866-boop/TikTok-Optimizer/tree/main/extension" target="_blank" rel="noopener">ดูโค้ด Extension บน GitHub</a>
+  </div>
+</dialog>
+
+<script src="clip-analysis.js?v=3.0"></script>
+<script src="app.js?v=3.0"></script>
 </body>
 </html>

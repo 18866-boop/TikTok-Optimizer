@@ -4,42 +4,51 @@
   const dropzone = el('dropzone');
   const chosen = el('chosenFile');
   const preview = el('clipPreview');
+  const previewBadge = el('previewBadge');
   const action = el('patchButton');
   const download = el('downloadClip');
   const openFolderBtn = el('openFolderBtn');
   const jobState = el('jobState');
+  const progressFill = el('progressFill');
   const uploadNote = el('uploadNote');
-  const quotaNote = el('quotaNote');
   const mode720 = el('mode720Label');
   const modeHQ = el('modeHQLabel');
+  const mode120 = el('mode120Label');
 
   let currentFile = null;
   let currentJobId = null;
   let detectedFps = 60.0;
   let busy = false;
   let outputBlobUrl = null;
+  let previewBlobUrl = null;
 
-  // Toggle Mode Selection
+  function setProgress(pct) {
+    if (progressFill) {
+      progressFill.style.width = Math.max(0, Math.min(100, pct)) + '%';
+    }
+  }
+
   function updateModeSelection() {
-    const is720 = document.querySelector('input[name="mode"]:checked').value === '720';
-    mode720.classList.toggle('active', is720);
-    modeHQ.classList.toggle('active', !is720);
+    const mode = document.querySelector('input[name="mode"]:checked').value;
+    mode720.classList.toggle('active', mode === '720');
+    modeHQ.classList.toggle('active', mode === 'hq');
+    if (mode120) mode120.classList.toggle('active', mode === '120');
     paintVerdict();
   }
 
-  mode720.addEventListener('click', () => {
-    document.querySelector('input[value="720"]').checked = true;
-    updateModeSelection();
-  });
-  modeHQ.addEventListener('click', () => {
-    document.querySelector('input[value="hq"]').checked = true;
-    updateModeSelection();
+  [mode720, modeHQ, mode120].forEach(label => {
+    if (!label) return;
+    label.addEventListener('click', () => {
+      const radio = label.querySelector('input[type="radio"]');
+      if (radio) radio.checked = true;
+      updateModeSelection();
+    });
   });
 
   function showStage(stage) {
     const labels = {
       idle: 'Awaiting video',
-      selected: 'Clip selected',
+      selected: 'Clip ready',
       working: 'Optimizing…',
       ready: 'Ready to download',
       error: 'Try again'
@@ -62,12 +71,14 @@
 
     verdictEl.textContent = 'ผ่านการตรวจของแพตช์';
     if (mode === '720') {
-      reasonEl.textContent = 'ขนาด ความละเอียด เฟรมเรตตรงเกณฑ์ โหมดนี้จะปรับเป็น 720/60 ที่เสถียรที่สุดสำหรับเซิร์ฟเวอร์ TikTok';
+      reasonEl.textContent = 'จัดเรียง MP4 Faststart พร้อมตั้งค่าเป้าหมาย 720/60 ที่เสถียรที่สุดสำหรับเซิร์ฟเวอร์ TikTok';
+    } else if (mode === '120') {
+      reasonEl.textContent = 'แพตช์ MP4 Timescale + Faststart (Bypass Compression) คงความลื่นไหลสูงสุดของเฟรมเรต';
     } else {
       if (codec.includes('H.264')) {
-        reasonEl.textContent = 'ขนาด ความละเอียด เฟรมเรตตรงเกณฑ์ โหมดนี้จะก็อปปี้สตรีมวิดีโอ 60fps ความคมชัดเต็มบิตเรต';
+        reasonEl.textContent = 'ตรวจพบ H.264 — จัดเรียง Faststart และคงสตรีม 60fps ความคมชัดเต็มบิตเรตแบบ Lossless';
       } else {
-        reasonEl.textContent = 'ขนาด ความละเอียด เฟรมเรตตรงเกณฑ์ โหมดนี้จะเข้ารหัส H.264 High Profile คุณภาพสูง';
+        reasonEl.textContent = 'จัดเรียง Faststart คงคุณภาพเดิมแบบ Lossless (แนะนำแปลงเป็น H.264 หากต้องการความเข้ากันได้สูงสุด)';
       }
     }
   }
@@ -88,14 +99,21 @@
     action.disabled = false;
     action.textContent = 'Optimize video';
     showStage('selected');
+    setProgress(15);
 
     el('chosenName').textContent = file.name;
-    el('chosenSize').textContent = (file.size < 1000000 ? Math.max(1, Math.round(file.size / 1000)) + ' KB' : (file.size / 1000000).toFixed(1) + ' MB');
+    el('chosenSize').textContent = file.size < 1000000
+      ? Math.max(1, Math.round(file.size / 1000)) + ' KB'
+      : (file.size / 1000000).toFixed(1) + ' MB';
     el('clipType').textContent = file.name.split('.').pop().toUpperCase();
 
     for (const id of ['clipDimensions', 'clipDuration', 'clipBitrate', 'clipCodec', 'clipFps']) {
       el(id).textContent = '…';
     }
+
+    if (previewBlobUrl) URL.revokeObjectURL(previewBlobUrl);
+    previewBlobUrl = URL.createObjectURL(file);
+    preview.src = previewBlobUrl;
 
     detectedFps = 60.0;
     let trackFound = false;
@@ -121,8 +139,7 @@
 
     if (!trackFound) {
       await new Promise(resolve => {
-        const url = URL.createObjectURL(file);
-        preview.onloadedmetadata = () => {
+        const onMeta = () => {
           el('clipDimensions').textContent = (preview.videoWidth && preview.videoHeight)
             ? `${preview.videoWidth} × ${preview.videoHeight}` : '—';
           if (Number.isFinite(preview.duration) && preview.duration > 0) {
@@ -131,22 +148,32 @@
           }
           el('clipCodec').textContent = file.name.toLowerCase().endsWith('.webm') ? 'VP9/AV1' : 'H.264';
           el('clipFps').textContent = '60 fps';
-          URL.revokeObjectURL(url);
+          cleanup();
           resolve();
         };
-        preview.onerror = () => {
+        const onErr = () => {
           el('clipCodec').textContent = 'H.264';
           el('clipFps').textContent = '60 fps';
           el('clipDimensions').textContent = '1080 × 1920';
-          URL.revokeObjectURL(url);
+          cleanup();
           resolve();
         };
-        preview.src = url;
+        const cleanup = () => {
+          preview.removeEventListener('loadedmetadata', onMeta);
+          preview.removeEventListener('error', onErr);
+        };
+        preview.addEventListener('loadedmetadata', onMeta);
+        preview.addEventListener('error', onErr);
       });
     }
 
+    if (previewBadge) {
+      previewBadge.textContent = `${el('clipDimensions').textContent} • ${el('clipFps').textContent}`;
+    }
+
+    setProgress(25);
     paintVerdict();
-    uploadNote.textContent = 'ไฟล์ของคุณประมวลผลบนเบราว์เซอร์ 100% ไม่มีการอัปโหลดออกนอกเครื่อง';
+    uploadNote.textContent = 'พร้อมปรับแต่ง — ไฟล์ของคุณประมวลผลบนเบราว์เซอร์ 100%';
   }
 
   fileInput.addEventListener('change', () => {
@@ -159,14 +186,22 @@
     if (busy) return;
     currentFile = null;
     fileInput.value = '';
+    if (previewBlobUrl) {
+      URL.revokeObjectURL(previewBlobUrl);
+      previewBlobUrl = null;
+    }
+    preview.removeAttribute('src');
+    preview.load();
     chosen.style.display = 'none';
     dropzone.style.display = 'flex';
     download.style.display = 'none';
     if (openFolderBtn) openFolderBtn.style.display = 'none';
+    action.style.display = 'block';
     action.textContent = 'Choose a video';
     action.disabled = false;
     showStage('idle');
-    uploadNote.textContent = 'Your clip stays on this device until you choose Optimize video.';
+    setProgress(0);
+    uploadNote.textContent = 'ไฟล์ของคุณประมวลผลบนเบราว์เซอร์ 100% ไม่มีการอัปโหลดออกนอกเครื่อง';
   });
 
   ['dragenter', 'dragover'].forEach(type => {
@@ -188,13 +223,12 @@
     if (dropped) showFile(dropped);
   });
 
-  // Client-side MP4 faststart (moov before mdat + stco/co64 offset shift)
-  async function processClientSide(file) {
+  // Client-side MP4 faststart (moov before mdat + stco/co64 offset shift) + optional mvhd timescale tag
+  async function processClientSide(file, mode) {
     const buffer = await file.arrayBuffer();
     const data = new Uint8Array(buffer);
     const view = new DataView(buffer);
 
-    // Locate top-level moov and mdat boxes
     let moovStart = -1, moovSize = 0;
     let mdatStart = -1;
     let pos = 0;
@@ -219,15 +253,14 @@
       pos += actualSize;
     }
 
-    // If moov is after mdat, shift moov to front (faststart) and update stco/co64
-    if (moovStart > mdatStart && mdatStart > 0 && moovSize > 0) {
+    if (moovStart !== -1 && moovSize > 0) {
       const moovBytes = data.slice(moovStart, moovStart + moovSize);
       const moovView = new DataView(moovBytes.buffer);
 
+      const needShift = moovStart > mdatStart && mdatStart > 0;
       for (let i = 0; i <= moovBytes.length - 12; i++) {
         const b0 = moovBytes[i], b1 = moovBytes[i + 1], b2 = moovBytes[i + 2], b3 = moovBytes[i + 3];
-        // stco: 32-bit chunk offset box
-        if (b0 === 0x73 && b1 === 0x74 && b2 === 0x63 && b3 === 0x6f) {
+        if (needShift && b0 === 0x73 && b1 === 0x74 && b2 === 0x63 && b3 === 0x6f) { // stco
           const entryCount = moovView.getUint32(i + 8, false);
           if (i + 12 + entryCount * 4 <= moovBytes.length) {
             for (let e = 0; e < entryCount; e++) {
@@ -237,8 +270,7 @@
             }
           }
         }
-        // co64: 64-bit chunk offset box
-        if (b0 === 0x63 && b1 === 0x6f && b2 === 0x36 && b3 === 0x34) {
+        if (needShift && b0 === 0x63 && b1 === 0x6f && b2 === 0x36 && b3 === 0x34) { // co64
           const entryCount = moovView.getUint32(i + 8, false);
           if (i + 12 + entryCount * 8 <= moovBytes.length) {
             for (let e = 0; e < entryCount; e++) {
@@ -248,18 +280,39 @@
             }
           }
         }
+        // In 120fps bypass mode, normalize mvhd timescale to 60000 if safe v0 box
+        if (mode === '120' && b0 === 0x6d && b1 === 0x76 && b2 === 0x68 && b3 === 0x64) { // mvhd
+          const version = moovBytes[i + 4];
+          if (version === 0 && i + 24 <= moovBytes.length) {
+            const oldScale = moovView.getUint32(i + 16, false);
+            const oldDur = moovView.getUint32(i + 20, false);
+            if (oldScale > 0 && oldScale < 60000 && oldDur > 0) {
+              const newScale = 60000;
+              const newDur = Math.round(oldDur * (newScale / oldScale));
+              if (newDur <= 0xFFFFFFFF) {
+                moovView.setUint32(i + 16, newScale, false);
+                moovView.setUint32(i + 20, newDur, false);
+              }
+            }
+          }
+        }
       }
 
-      const ftyp = data.slice(0, mdatStart);
-      const mdat = data.slice(mdatStart, moovStart);
-      const rest = data.slice(moovStart + moovSize);
-      return new Blob([ftyp, moovBytes, mdat, rest], { type: 'video/mp4' });
+      if (needShift) {
+        const ftyp = data.slice(0, mdatStart);
+        const mdat = data.slice(mdatStart, moovStart);
+        const rest = data.slice(moovStart + moovSize);
+        return new Blob([ftyp, moovBytes, mdat, rest], { type: 'video/mp4' });
+      } else {
+        const before = data.slice(0, moovStart);
+        const after = data.slice(moovStart + moovSize);
+        return new Blob([before, moovBytes, after], { type: 'video/mp4' });
+      }
     }
 
     return new Blob([buffer], { type: 'video/mp4' });
   }
 
-  // Optimize Action
   action.addEventListener('click', async () => {
     if (busy) return;
     if (!currentFile) {
@@ -272,20 +325,20 @@
     action.disabled = true;
     action.textContent = 'Optimizing…';
     showStage('working');
-    uploadNote.textContent = 'กำลัง Optimize วิดีโอ (คงความลื่นไหล 60fps)...';
+    setProgress(45);
+    uploadNote.textContent = 'กำลัง Optimize วิดีโอ (จัดเรียง Atom & คงความลื่นไหล)...';
 
     try {
       let resultBlob = null;
       let usedServer = false;
 
-      // Try local server only when running on localhost / 127.0.0.1
       const isLocalHost = location.hostname === '127.0.0.1' || location.hostname === 'localhost';
       if (isLocalHost) {
         try {
           const ping = await fetch('/api/state', { method: 'GET', cache: 'no-store' });
           if (ping.ok) {
-            uploadNote.textContent = 'Stream copying 60fps via Syndicate engine…';
-            resultBlob = await processUploadViaServer(currentFile, mode);
+            uploadNote.textContent = 'Stream copying 60fps via Local Engine…';
+            resultBlob = await processUploadViaServer(currentFile, mode === '120' ? 'hq' : mode);
             usedServer = true;
           }
         } catch {
@@ -293,17 +346,19 @@
         }
       }
 
-      // Browser-native processing (GitHub Pages / Static Web)
       if (!resultBlob) {
-        uploadNote.textContent = 'กำลังจัดเรียงโครงสร้าง MP4 Faststart บนเบราว์เซอร์ (100% Lossless)...';
-        await new Promise(r => setTimeout(r, 150));
-        resultBlob = await processClientSide(currentFile);
+        setProgress(70);
+        uploadNote.textContent = 'กำลังจัดเรียง MP4 Faststart & Timescale บนเบราว์เซอร์ (100% Lossless)...';
+        await new Promise(r => setTimeout(r, 180));
+        resultBlob = await processClientSide(currentFile, mode);
       }
 
+      setProgress(100);
       if (outputBlobUrl) URL.revokeObjectURL(outputBlobUrl);
       outputBlobUrl = URL.createObjectURL(resultBlob);
 
-      const finalName = currentFile.name.replace(/\.[^.]+$/, '') + (mode === 'hq' ? '_patchedHQ.mp4' : '_patched720p.mp4');
+      const suffix = mode === 'hq' ? '_optimizedHQ.mp4' : (mode === '120' ? '_patched120.mp4' : '_patched720p.mp4');
+      const finalName = currentFile.name.replace(/\.[^.]+$/, '') + suffix;
       download.href = outputBlobUrl;
       download.download = finalName;
       download.style.display = 'block';
@@ -312,13 +367,13 @@
       }
       action.style.display = 'none';
 
-      // Automatically trigger download
       download.click();
 
       showStage('ready');
-      uploadNote.textContent = 'Optimize เสร็จสมบูรณ์! กำลังดาวน์โหลดไฟล์ MP4 (คงความลื่นไหล 60fps)';
+      uploadNote.textContent = 'Optimize เสร็จสมบูรณ์! กำลังดาวน์โหลดไฟล์ MP4 พร้อมอัปโหลดลง TikTok';
     } catch (err) {
       showStage('error');
+      setProgress(0);
       uploadNote.textContent = 'Error: ' + err.message;
       action.disabled = false;
       action.textContent = 'Try again';
@@ -331,7 +386,7 @@
     openFolderBtn.addEventListener('click', async () => {
       try {
         await fetch('/api/open_folder?id=' + encodeURIComponent(currentJobId || ''), { method: 'POST' });
-      } catch (e) {
+      } catch {
         alert('Could not open folder automatically.');
       }
     });
@@ -347,11 +402,11 @@
     const { id, chunkSize } = await initRes.json();
     currentJobId = id;
 
-    // Send chunks
     for (let offset = 0; offset < file.size; offset += chunkSize) {
       const end = Math.min(file.size, offset + chunkSize);
       const percent = Math.floor((offset / file.size) * 100);
       uploadNote.textContent = `Loading clip: ${percent}%`;
+      setProgress(45 + Math.floor(percent * 0.35));
 
       const chunkRes = await fetch(`/api/upload/jobs/${id}/chunk?offset=${offset}`, {
         method: 'POST',
@@ -369,7 +424,6 @@
     });
     if (!finishRes.ok) throw new Error('Failed to start processing');
 
-    // Polling job state
     while (true) {
       await new Promise(r => setTimeout(r, 400));
       const statusRes = await fetch(`/api/upload/jobs/${id}`, { cache: 'no-store' });
@@ -385,10 +439,14 @@
     return await resultRes.blob();
   }
 
-  // Plans Dialog
+  // Modals
   const plansDialog = el('plansDialog');
-  el('plansModalLink').addEventListener('click', () => plansDialog.showModal());
-  el('closeDialog').addEventListener('click', () => plansDialog.close());
-  el('dialogOk').addEventListener('click', () => plansDialog.close());
+  if (el('plansModalLink')) el('plansModalLink').addEventListener('click', () => plansDialog.showModal());
+  if (el('closeDialog')) el('closeDialog').addEventListener('click', () => plansDialog.close());
+  if (el('dialogOk')) el('dialogOk').addEventListener('click', () => plansDialog.close());
 
+  const extDialog = el('extDialog');
+  if (el('extModalBtn')) el('extModalBtn').addEventListener('click', () => extDialog.showModal());
+  if (el('extShortcutLink')) el('extShortcutLink').addEventListener('click', () => extDialog.showModal());
+  if (el('closeExtDialog')) el('closeExtDialog').addEventListener('click', () => extDialog.close());
 })();
