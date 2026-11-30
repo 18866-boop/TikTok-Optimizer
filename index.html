@@ -514,6 +514,79 @@
       display: block;
       background: #0a0a0c;
     }
+
+    /* Wavy Liquid Rise & Label Swap Button */
+    .liquid-btn {
+      position: relative;
+      overflow: hidden;
+      isolation: isolate;
+    }
+
+    .liquid-btn .liquid-label {
+      position: relative;
+      z-index: 2;
+      display: inline-block;
+      transition: transform 0.25s ease, opacity 0.2s ease, color 0.25s ease;
+    }
+
+    .liquid-btn .liquid-wave {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: -2px;
+      height: 140%;
+      z-index: 1;
+      background: var(--liquid-next, #18181b);
+      transform: translateY(108%);
+      transition: transform 0.58s cubic-bezier(0.22, 1, 0.36, 1);
+      pointer-events: none;
+    }
+
+    .liquid-btn .liquid-wave::before {
+      content: "";
+      position: absolute;
+      left: -50%;
+      top: -14px;
+      width: 200%;
+      height: 16px;
+      background-repeat: repeat-x;
+      background-size: 50% 100%;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 16' preserveAspectRatio='none'%3E%3Cpath d='M0,8 C20,0 40,16 60,8 C80,0 100,16 120,8 L120,16 L0,16 Z' fill='%2318181b'/%3E%3C/svg%3E");
+      animation: liquid-drift 1.8s linear infinite;
+    }
+
+    .liquid-btn.is-next-light .liquid-wave {
+      background: #ffffff;
+    }
+
+    .liquid-btn.is-next-light .liquid-wave::before {
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 16' preserveAspectRatio='none'%3E%3Cpath d='M0,8 C20,0 40,16 60,8 C80,0 100,16 120,8 L120,16 L0,16 Z' fill='%23ffffff'/%3E%3C/svg%3E");
+    }
+
+    .liquid-btn.is-rising .liquid-wave,
+    .liquid-btn:hover:not(:disabled) .liquid-wave {
+      transform: translateY(0%);
+    }
+
+    .liquid-btn.is-rising .liquid-label,
+    .liquid-btn:hover:not(:disabled) .liquid-label {
+      color: var(--liquid-next-ink, #ffffff);
+    }
+
+    .liquid-btn.is-next-light.is-rising .liquid-label,
+    .liquid-btn.is-next-light:hover:not(:disabled) .liquid-label {
+      color: #09090b;
+    }
+
+    .liquid-btn.is-swapping .liquid-label {
+      opacity: 0;
+      transform: translateY(-6px);
+    }
+
+    @keyframes liquid-drift {
+      from { transform: translateX(0); }
+      to { transform: translateX(-25%); }
+    }
   </style>
 </head>
 <body>
@@ -524,8 +597,14 @@
     <span>TikTok Optimizer</span>
   </div>
   <div class="nav-actions">
-    <button type="button" class="nav-btn is-active" id="tabWebBtn">Web Studio</button>
-    <button type="button" class="nav-btn accent" id="aeModalBtn">AE Extension (Interactive Demo)</button>
+    <button type="button" class="nav-btn liquid-btn is-next-light is-active" id="tabWebBtn">
+      <span class="liquid-wave" aria-hidden="true"></span>
+      <span class="liquid-label">Web Studio</span>
+    </button>
+    <button type="button" class="nav-btn liquid-btn is-next-light" id="aeModalBtn">
+      <span class="liquid-wave" aria-hidden="true"></span>
+      <span class="liquid-label">AE Extension (Interactive Demo)</span>
+    </button>
     <button type="button" class="nav-btn" id="plansModalLink">Engine Info</button>
   </div>
 </nav>
@@ -631,8 +710,14 @@
       </div>
 
       <div class="export-actions">
-        <button class="button-primary patch-button" id="patchButton" type="button">Choose a video</button>
-        <a hidden class="button-primary patch-button" id="downloadClip" download style="display: none; margin-top: 8px;">Download optimized video</a>
+        <button class="button-primary patch-button liquid-btn" id="patchButton" type="button">
+          <span class="liquid-wave" aria-hidden="true"></span>
+          <span class="liquid-label">Choose a video</span>
+        </button>
+        <a hidden class="button-primary patch-button liquid-btn" id="downloadClip" download style="display: none; margin-top: 8px;">
+          <span class="liquid-wave" aria-hidden="true"></span>
+          <span class="liquid-label">Download optimized video</span>
+        </a>
         <button type="button" class="button-secondary" id="openFolderBtn" style="display: none;">เปิดโฟลเดอร์ผลลัพธ์ (Downloads)</button>
       </div>
     </div>

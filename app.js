@@ -22,6 +22,24 @@
   let outputBlobUrl = null;
   let previewBlobUrl = null;
 
+  function setLiquidLabel(btn, newText) {
+    if (!btn) return;
+    const label = btn.querySelector('.liquid-label');
+    if (!label) {
+      btn.textContent = newText;
+      return;
+    }
+    if (label.textContent === newText) return;
+    btn.classList.add('is-rising', 'is-swapping');
+    setTimeout(() => {
+      label.textContent = newText;
+      btn.classList.remove('is-swapping');
+    }, 220);
+    setTimeout(() => {
+      btn.classList.remove('is-rising');
+    }, 620);
+  }
+
   function setProgress(pct) {
     if (progressFill) {
       progressFill.style.width = Math.max(0, Math.min(100, pct)) + '%';
@@ -97,7 +115,7 @@
     if (openFolderBtn) openFolderBtn.style.display = 'none';
     action.style.display = 'block';
     action.disabled = false;
-    action.textContent = 'Optimize video';
+    setLiquidLabel(action, 'Optimize video');
     showStage('selected');
     setProgress(15);
 
@@ -197,7 +215,7 @@
     download.style.display = 'none';
     if (openFolderBtn) openFolderBtn.style.display = 'none';
     action.style.display = 'block';
-    action.textContent = 'Choose a video';
+    setLiquidLabel(action, 'Choose a video');
     action.disabled = false;
     showStage('idle');
     setProgress(0);
@@ -323,7 +341,7 @@
     const mode = document.querySelector('input[name="mode"]:checked').value;
     busy = true;
     action.disabled = true;
-    action.textContent = 'Optimizing…';
+    setLiquidLabel(action, 'Optimizing…');
     showStage('working');
     setProgress(45);
     uploadNote.textContent = 'กำลัง Optimize วิดีโอ (จัดเรียง Atom & คงความลื่นไหล)...';
@@ -376,7 +394,7 @@
       setProgress(0);
       uploadNote.textContent = 'Error: ' + err.message;
       action.disabled = false;
-      action.textContent = 'Try again';
+      setLiquidLabel(action, 'Try again');
     } finally {
       busy = false;
     }

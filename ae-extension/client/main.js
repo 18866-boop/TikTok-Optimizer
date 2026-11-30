@@ -53,6 +53,16 @@
     if (progressFill) progressFill.style.width = Math.max(0, Math.min(100, pct)) + '%';
   }
 
+  function setLiquidLabel(btn, newText) {
+    if (!btn) return;
+    const label = btn.querySelector('.liquid-label');
+    if (!label) { btn.textContent = newText; return; }
+    if (label.textContent === newText) return;
+    btn.classList.add('is-rising', 'is-swapping');
+    setTimeout(() => { label.textContent = newText; btn.classList.remove('is-swapping'); }, 200);
+    setTimeout(() => { btn.classList.remove('is-rising'); }, 580);
+  }
+
   function setStatus(text, badge = 'Ready') {
     aeStatusEl.textContent = text;
     if (jobBadgeEl) jobBadgeEl.textContent = badge;
@@ -300,6 +310,7 @@
   async function optimizeSelected() {
     if (!selectedPath && !selectedFileObj) return;
     optimizeBtn.disabled = true;
+    setLiquidLabel(optimizeBtn, 'Optimizing…');
     setProgress(60);
     const suffix = currentMode === 'hq' ? '_optimizedHQ.mp4' : (currentMode === '120' ? '_patched120.mp4' : '_patched720p.mp4');
 
@@ -340,6 +351,7 @@
       setStatus('ผิดพลาด: ' + err.message, 'Error');
     } finally {
       optimizeBtn.disabled = false;
+      setLiquidLabel(optimizeBtn, 'Optimize & Save MP4');
     }
   }
 
