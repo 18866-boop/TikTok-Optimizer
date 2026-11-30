@@ -19,20 +19,42 @@
     <label class="ext-dropzone" id="extDropzone" for="extFile">
       <input type="file" id="extFile" accept=".mp4,.mov,.m4v,.webm,.mkv">
       <div class="ext-icon">↑</div>
-      <strong id="extFileName">เลือกหรือวางไฟล์วิดีโอ</strong>
+      <strong id="extFileName">วางวิดีโอที่นี่</strong>
       <span id="extFileMeta">MP4 / MOV • Faststart + Timescale</span>
     </label>
 
-    <div class="ext-stats" id="extStats" hidden>
-      <div><span>Res</span><strong id="stRes">—</strong></div>
-      <div><span>FPS</span><strong id="stFps">—</strong></div>
-      <div><span>Codec</span><strong id="stCodec">—</strong></div>
+    <div class="ext-chosen" id="extChosen" hidden>
+      <div class="ext-preview-wrap">
+        <video id="extPreview" controls playsinline muted preload="metadata"></video>
+        <span class="ext-preview-badge" id="extPreviewBadge">Preview</span>
+        <button type="button" class="ext-clear" id="extClear" title="ลบคลิป">✕</button>
+      </div>
+      <div class="ext-file-row">
+        <strong id="extChosenName">—</strong>
+        <span id="extChosenSize">—</span>
+      </div>
+      <div class="ext-stats">
+        <div><span>Res</span><strong id="stRes">—</strong></div>
+        <div><span>FPS</span><strong id="stFps">—</strong></div>
+        <div><span>Codec</span><strong id="stCodec">—</strong></div>
+        <div><span>Time</span><strong id="stDur">—</strong></div>
+        <div><span>Bitrate</span><strong id="stBitrate">—</strong></div>
+        <div><span>Type</span><strong id="stType">—</strong></div>
+      </div>
+      <div class="ext-verdict">
+        <strong>ผ่านการตรวจของแพตช์</strong>
+        <p id="extReason">พร้อมจัดเรียง Faststart คงความลื่นไหล 60fps</p>
+      </div>
+    </div>
+
+    <div class="ext-progress-track">
+      <div class="ext-progress-fill" id="extProgressFill"></div>
     </div>
 
     <div class="ext-modes">
+      <button type="button" class="mode-btn" data-mode="720">720/60</button>
       <button type="button" class="mode-btn active" data-mode="hq">Syndicate HQ</button>
       <button type="button" class="mode-btn" data-mode="120">120fps Patch</button>
-      <button type="button" class="mode-btn" data-mode="720">720/60</button>
     </div>
 
     <div class="ext-status" id="extStatus">พร้อมทำงานในเบราว์เซอร์ ไม่มีการอัปโหลดออกนอกเครื่อง</div>

@@ -7,59 +7,95 @@
 </head>
 <body>
   <div class="ae-shell">
+    <!-- Top Header -->
     <header class="ae-header">
       <div class="ae-brand">
-        <span class="ae-dot"></span>
+        <div class="ae-logo">
+          <svg viewBox="0 0 32 32" xmlns="http://www.w3.org/2000/svg">
+            <path fill="#00f2ea" d="M22.8 1.4c-.2 6-2.8 9-7 13.1 4.1-.8 7.3-3.6 10.3-7.3-.6 4-1.1 6.2-2.8 9.1l5.2-4.5c-1.5 9.9-6.3 16.2-14.9 18.7 4.7-4.9 6.7-8.1 7.4-12.1-2.9 3.8-6.6 4.7-9.2 8.7-.6 1-1 2-1.2 3C4.4 27.7 2.8 22 5 16.1c.9-2.3 2.3-4.4 3.2-6.9-.1 3.3-.1 5.6 1 7.6C11.3 10.9 18.1 8.4 22.8 1.4Z"/>
+          </svg>
+        </div>
         <div>
           <strong>TikTok Optimizer</strong>
-          <small>After Effects Panel</small>
+          <small id="ffmpegBadge">Engine: Checking…</small>
         </div>
       </div>
-      <button type="button" class="ae-icon-btn" id="refreshCompBtn" title="รีเฟรช Active Comp">↻</button>
+      <span class="ae-engine-pill" id="jobState">Ready</span>
     </header>
 
-    <!-- Active Comp Card -->
-    <section class="ae-card">
-      <div class="ae-card-head">
-        <span>Active Composition</span>
-        <span class="ae-badge" id="compBadge">Checking…</span>
+    <!-- Compact Active Comp Bar -->
+    <section class="ae-comp-bar">
+      <div class="ae-comp-info">
+        <div class="ae-comp-top">
+          <span class="ae-comp-name" id="compName">No Active Comp</span>
+          <span class="ae-badge" id="compBadge">—</span>
+        </div>
+        <div class="ae-comp-meta" id="compMeta">เปิด Comp เพื่อใช้งานคำสั่งด่วน</div>
       </div>
-      <div class="ae-comp-name" id="compName">—</div>
-      <div class="ae-grid">
-        <div><span>Resolution</span><strong id="compRes">—</strong></div>
-        <div><span>FPS</span><strong id="compFps">—</strong></div>
-        <div><span>Duration</span><strong id="compDur">—</strong></div>
-      </div>
-      <div class="ae-quick-row">
-        <button type="button" class="ae-btn-sub" id="newCompBtn">+ New 1080×1920 60fps</button>
-        <button type="button" class="ae-btn-sub" id="set60Btn">Set 60fps</button>
+      <div class="ae-comp-btns">
+        <button type="button" class="ae-chip" id="newCompBtn" title="สร้าง Comp 1080×1920 60fps">+ 9:16</button>
+        <button type="button" class="ae-chip" id="set60Btn" title="ตั้งเป็น 60fps">60fps</button>
+        <button type="button" class="ae-chip" id="refreshCompBtn" title="รีเฟรช">↻</button>
       </div>
     </section>
 
-    <!-- Export & Optimize -->
-    <section class="ae-card">
-      <div class="ae-card-head">
-        <span>Optimize Mode</span>
-        <span class="ae-muted" id="ffmpegBadge">FFmpeg: Checking…</span>
+    <!-- Web-style Dropzone -->
+    <label class="ae-dropzone" id="aeDropzone" for="manualFileInput">
+      <input type="file" id="manualFileInput" accept=".mp4,.mov,.m4v,.mkv,.webm,.avi">
+      <div class="ae-upload-icon">↑</div>
+      <strong>วางวิดีโอที่นี่</strong>
+      <span>หรือคลิกเลือกไฟล์ · MP4 / MOV / MKV</span>
+    </label>
+
+    <!-- Quick AE Render Buttons (under dropzone when idle) -->
+    <div class="ae-split" id="aeQuickSource">
+      <button type="button" class="ae-btn-ghost" id="renderOptBtn">Render Active Comp</button>
+      <button type="button" class="ae-btn-ghost" id="lastRenderBtn">Use Last Render</button>
+    </div>
+
+    <!-- Chosen File + Video Preview + 6-Metric Telemetry -->
+    <section class="ae-chosen" id="aeChosen" hidden>
+      <div class="ae-preview-wrap">
+        <video id="aePreview" controls playsinline muted preload="metadata"></video>
+        <span class="ae-preview-badge" id="previewBadge">Preview</span>
+        <button type="button" class="ae-clear-btn" id="clearFileBtn" title="ลบคลิป">✕</button>
+      </div>
+
+      <div class="ae-file-row">
+        <strong id="chosenName">—</strong>
+        <span id="chosenSize">—</span>
+      </div>
+
+      <dl class="ae-telemetry">
+        <div><dt>ความละเอียด</dt><dd id="clipDimensions">—</dd></div>
+        <div><dt>ความยาว</dt><dd id="clipDuration">—</dd></div>
+        <div><dt>รูปแบบ</dt><dd id="clipType">—</dd></div>
+        <div><dt>บิตเรต</dt><dd id="clipBitrate">—</dd></div>
+        <div><dt>ตัวแปลง</dt><dd id="clipCodec">—</dd></div>
+        <div><dt>เฟรมเรต</dt><dd id="clipFps">—</dd></div>
+      </dl>
+
+      <div class="ae-verdict">
+        <strong id="clipVerdict">ผ่านการตรวจของแพตช์</strong>
+        <p id="clipReason">พร้อม Optimize คงความลื่นไหล 60fps</p>
+      </div>
+    </section>
+
+    <!-- Progress + Mode + Primary Action -->
+    <section class="ae-controls">
+      <div class="ae-progress-track">
+        <div class="ae-progress-fill" id="progressFill"></div>
       </div>
 
       <div class="ae-modes">
+        <button type="button" class="mode-btn" data-mode="720">720/60</button>
         <button type="button" class="mode-btn active" data-mode="hq">Syndicate HQ</button>
         <button type="button" class="mode-btn" data-mode="120">120fps Patch</button>
-        <button type="button" class="mode-btn" data-mode="720">720/60</button>
       </div>
 
-      <div class="ae-actions">
-        <button type="button" class="ae-btn-primary" id="renderOptBtn">Render Active Comp &amp; Optimize</button>
-        <div class="ae-split">
-          <button type="button" class="ae-btn-ghost" id="lastRenderBtn">Use Last Render</button>
-          <button type="button" class="ae-btn-ghost" id="pickFileBtn">Pick Video File…</button>
-        </div>
-        <input type="file" id="manualFileInput" accept=".mp4,.mov,.m4v,.mkv,.avi" hidden>
-      </div>
-
-      <div class="ae-status" id="aeStatus">พร้อมทำงาน — กด Render Active Comp หรือเลือกไฟล์ที่ Render แล้ว</div>
-      <button type="button" class="ae-btn-ghost" id="revealBtn" hidden>เปิดโฟลเดอร์ Downloads</button>
+      <button type="button" class="ae-btn-primary" id="optimizeBtn" disabled>Optimize video</button>
+      <button type="button" class="ae-btn-ghost" id="revealBtn" hidden>เปิดโฟลเดอร์ผลลัพธ์ (Downloads)</button>
+      <div class="ae-status" id="aeStatus">เลือกไฟล์วิดีโอหรือกด Render Active Comp เพื่อเริ่ม</div>
     </section>
   </div>
 

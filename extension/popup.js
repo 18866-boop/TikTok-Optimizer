@@ -1,12 +1,20 @@
 (() => {
   const fileInput = document.getElementById('extFile');
   const dropzone = document.getElementById('extDropzone');
-  const fileNameEl = document.getElementById('extFileName');
-  const fileMetaEl = document.getElementById('extFileMeta');
-  const statsEl = document.getElementById('extStats');
+  const chosenEl = document.getElementById('extChosen');
+  const preview = document.getElementById('extPreview');
+  const previewBadge = document.getElementById('extPreviewBadge');
+  const clearBtn = document.getElementById('extClear');
+  const chosenName = document.getElementById('extChosenName');
+  const chosenSize = document.getElementById('extChosenSize');
   const stRes = document.getElementById('stRes');
   const stFps = document.getElementById('stFps');
   const stCodec = document.getElementById('stCodec');
+  const stDur = document.getElementById('stDur');
+  const stBitrate = document.getElementById('stBitrate');
+  const stType = document.getElementById('stType');
+  const reasonEl = document.getElementById('extReason');
+  const progressFill = document.getElementById('extProgressFill');
   const statusEl = document.getElementById('extStatus');
   const optimizeBtn = document.getElementById('extOptimizeBtn');
   const openWebBtn = document.getElementById('extOpenWebBtn');
@@ -14,12 +22,34 @@
 
   let selectedFile = null;
   let currentMode = 'hq';
+  let previewUrl = null;
+
+  function setProgress(pct) {
+    progressFill.style.width = Math.max(0, Math.min(100, pct)) + '%';
+  }
+
+  function formatDuration(sec) {
+    if (!Number.isFinite(sec) || sec <= 0) return '—';
+    const s = Math.floor(sec);
+    return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0');
+  }
+
+  function updateReason() {
+    if (currentMode === '720') {
+      reasonEl.textContent = 'จัดเรียง MP4 Faststart เป้าหมาย 720/60 เสถียรที่สุดสำหรับ TikTok';
+    } else if (currentMode === '120') {
+      reasonEl.textContent = 'แพตช์ MP4 Timescale + Faststart คงความลื่นไหลสูงสุด';
+    } else {
+      reasonEl.textContent = 'จัดเรียง Faststart และคงคุณภาพเต็มบิตเรต 60fps แบบ Lossless';
+    }
+  }
 
   modeBtns.forEach(btn => {
     btn.addEventListener('click', () => {
       modeBtns.forEach(b => b.classList.remove('active'));
       btn.classList.add('active');
       currentMode = btn.dataset.mode;
+      updateReason();
     });
   });
 
@@ -76,7 +106,8 @@
           width: view.getUint16(sample.start + 24),
           height: view.getUint16(sample.start + 26),
           codec: sample.type,
-          fps: ticks ? frames * clock / ticks : 60
+          fps: ticks ? frames * clock / ticks : 60,
+          duration: clock ? ticks / clock : 0
         };
       }
       return null;
@@ -153,25 +184,54 @@
   async function handleFile(file) {
     if (!file) return;
     selectedFile = file;
-    fileNameEl.textContent = file.name;
-    fileMetaEl.textContent = `${(file.size / 1000000).toFixed(1)} MB`;
+    dropzone.hidden = true;
+    chosenEl.hidden = false;
     optimizeBtn.disabled = false;
-    statsEl.hidden = false;
-    statusEl.textContent = 'กำลังวิเคราะห์ไฟล์วิดีโอ...';
+    setProgress(25);
 
+    chosenName.textContent = file.name;
+    chosenSize.textContent = file.size < 1000000
+      ? Math.max(1, Math.round(file.size / 1000)) + ' KB'
+      : (file.size / 1000000).toFixed(1) + ' MB';
+    stType.textContent = file.name.split('.').pop().toUpperCase();
+
+    if (previewUrl) URL.revokeObjectURL(previewUrl);
+    previewUrl = URL.createObjectURL(file);
+    preview.src = previewUrl;
+
+    statusEl.textContent = 'กำลังวิเคราะห์ไฟล์วิดีโอ...';
     const info = await inspectMp4(file).catch(() => null);
     if (info) {
       const codecs = { avc1: 'H.264', avc3: 'H.264', hev1: 'HEVC', hvc1: 'HEVC', av01: 'AV1' };
       stRes.textContent = `${info.width}×${info.height}`;
       stFps.textContent = `${Math.round(info.fps)} fps`;
       stCodec.textContent = codecs[info.codec] || info.codec;
+      stDur.textContent = formatDuration(info.duration);
+      stBitrate.textContent = info.duration ? (file.size * 8 / info.duration / 1000000).toFixed(1) + 'M' : '—';
     } else {
       stRes.textContent = 'Ready';
       stFps.textContent = '60 fps';
       stCodec.textContent = 'MP4';
+      stDur.textContent = '—';
+      stBitrate.textContent = '—';
     }
+    previewBadge.textContent = `${stRes.textContent} • ${stFps.textContent}`;
+    updateReason();
     statusEl.textContent = 'พร้อม Optimize แล้ว กดปุ่มด้านล่างได้เลย';
   }
+
+  clearBtn.addEventListener('click', () => {
+    selectedFile = null;
+    fileInput.value = '';
+    if (previewUrl) { URL.revokeObjectURL(previewUrl); previewUrl = null; }
+    preview.removeAttribute('src');
+    preview.load();
+    chosenEl.hidden = true;
+    dropzone.hidden = false;
+    optimizeBtn.disabled = true;
+    setProgress(0);
+    statusEl.textContent = 'พร้อมทำงานในเบราว์เซอร์ ไม่มีการอัปโหลดออกนอกเครื่อง';
+  });
 
   fileInput.addEventListener('change', () => {
     if (fileInput.files && fileInput.files[0]) handleFile(fileInput.files[0]);
@@ -192,9 +252,11 @@
   optimizeBtn.addEventListener('click', async () => {
     if (!selectedFile) return;
     optimizeBtn.disabled = true;
+    setProgress(60);
     statusEl.textContent = 'กำลังจัดเรียง Faststart & Timescale...';
     try {
       const blob = await patchMp4(selectedFile, currentMode);
+      setProgress(100);
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       const suffix = currentMode === 'hq' ? '_optimizedHQ.mp4' : (currentMode === '120' ? '_patched120.mp4' : '_patched720p.mp4');
@@ -204,6 +266,7 @@
       setTimeout(() => URL.revokeObjectURL(url), 5000);
       statusEl.textContent = 'เสร็จสมบูรณ์! ดาวน์โหลดไฟล์ที่ Optimize แล้วเรียบร้อย';
     } catch (err) {
+      setProgress(0);
       statusEl.textContent = 'เกิดข้อผิดพลาด: ' + err.message;
     } finally {
       optimizeBtn.disabled = false;

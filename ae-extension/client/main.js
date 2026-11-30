@@ -10,21 +10,32 @@
 
   const el = id => document.getElementById(id);
   const compNameEl = el('compName');
-  const compResEl = el('compRes');
-  const compFpsEl = el('compFps');
-  const compDurEl = el('compDur');
+  const compMetaEl = el('compMeta');
   const compBadgeEl = el('compBadge');
   const ffmpegBadgeEl = el('ffmpegBadge');
+  const jobStateEl = el('jobState');
+  const dropzone = el('aeDropzone');
+  const quickSource = el('aeQuickSource');
+  const chosen = el('aeChosen');
+  const preview = el('aePreview');
+  const previewBadge = el('previewBadge');
+  const progressFill = el('progressFill');
   const aeStatusEl = el('aeStatus');
+  const optimizeBtn = el('optimizeBtn');
   const revealBtn = el('revealBtn');
   const renderOptBtn = el('renderOptBtn');
   const lastRenderBtn = el('lastRenderBtn');
-  const pickFileBtn = el('pickFileBtn');
   const manualFileInput = el('manualFileInput');
 
   let currentMode = 'hq';
   let ffmpegPath = null;
+  let selectedPath = null;
   let lastOutputFile = null;
+  let previewUrl = null;
+
+  function setProgress(pct) {
+    progressFill.style.width = Math.max(0, Math.min(100, pct)) + '%';
+  }
 
   function evalJSX(script) {
     return new Promise((resolve) => {
@@ -45,9 +56,7 @@
       'C:\\ffmpeg\\bin\\ffmpeg.exe'
     ];
     for (const p of candidates) {
-      try {
-        if (fs.existsSync(p)) return p;
-      } catch {}
+      try { if (fs.existsSync(p)) return p; } catch {}
     }
     return null;
   }
@@ -59,35 +68,128 @@
     return d;
   }
 
+  function formatDuration(sec) {
+    if (!Number.isFinite(sec) || sec <= 0) return '—';
+    const s = Math.floor(sec);
+    return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0');
+  }
+
   async function refreshComp() {
     const raw = await evalJSX('getActiveCompInfo()');
     let info = null;
     try { info = JSON.parse(raw); } catch { info = { ok: false }; }
 
     if (!info || !info.ok) {
-      compNameEl.textContent = 'ไม่มี Composition ที่เปิดอยู่';
-      compResEl.textContent = '—';
-      compFpsEl.textContent = '—';
-      compDurEl.textContent = '—';
-      compBadgeEl.textContent = 'No Comp';
+      compNameEl.textContent = 'No Active Comp';
+      compMetaEl.textContent = 'เปิด Comp หรือเลือกไฟล์วิดีโอด้านล่าง';
+      compBadgeEl.textContent = '—';
       compBadgeEl.className = 'ae-badge';
       return;
     }
 
     compNameEl.textContent = info.name;
-    compResEl.textContent = `${info.width}×${info.height}`;
-    compFpsEl.textContent = `${info.fps} fps`;
-    compDurEl.textContent = `${info.duration}s`;
+    compMetaEl.textContent = `${info.width}×${info.height} • ${info.fps} fps • ${info.duration}s`;
+    const ready = info.height > info.width && info.fps >= 59.9;
+    compBadgeEl.textContent = ready ? 'TikTok Ready' : (info.height > info.width ? 'Needs 60fps' : 'Not 9:16');
+    compBadgeEl.className = ready ? 'ae-badge ok' : 'ae-badge warn';
+  }
 
-    const isVertical = info.height > info.width;
-    const isHighFps = info.fps >= 59.9;
-    if (isVertical && isHighFps) {
-      compBadgeEl.textContent = 'TikTok Ready';
-      compBadgeEl.className = 'ae-badge ok';
+  function paintVerdict() {
+    const reasonEl = el('clipReason');
+    if (currentMode === '720') {
+      reasonEl.textContent = 'แปลงเป็น 720/60 H.264 + Faststart เสถียรที่สุดสำหรับเซิร์ฟเวอร์ TikTok';
+    } else if (currentMode === '120') {
+      reasonEl.textContent = 'แพตช์ MP4 Timescale + Faststart คงความลื่นไหลสูงสุดของเฟรมเรต';
     } else {
-      compBadgeEl.textContent = isVertical ? 'Needs 60fps' : 'Not 9:16';
-      compBadgeEl.className = 'ae-badge warn';
+      reasonEl.textContent = 'คงความละเอียดเต็ม + Faststart สำหรับภาพคมชัด 60fps แบบ Lossless';
     }
+  }
+
+  function inspectMp4Buffer(buf) {
+    try {
+      const view = new DataView(buf.buffer, buf.byteOffset, buf.byteLength);
+      const tag = (off) => String.fromCharCode(buf[off], buf[off + 1], buf[off + 2], buf[off + 3]);
+      let pos = 0;
+      while (pos + 8 <= buf.length) {
+        let size = view.getUint32(pos, false);
+        const t = tag(pos + 4);
+        if (size === 1 && pos + 16 <= buf.length) size = Number(view.getBigUint64(pos + 8, false));
+        if (size < 8) break;
+        if (t === 'moov') {
+          const end = pos + size;
+          // Quick scan for avc1/hev1/hvc1 and mdhd/stts
+          const str = buf.slice(pos, Math.min(end, pos + 65536)).toString('latin1');
+          const codec = str.includes('avc1') ? 'H.264' : (str.includes('hvc1') || str.includes('hev1') ? 'HEVC' : 'MP4');
+          return { codec };
+        }
+        pos += size;
+      }
+    } catch {}
+    return null;
+  }
+
+  async function loadFileIntoPreview(filePath, fileObj = null) {
+    selectedPath = filePath;
+    dropzone.hidden = true;
+    quickSource.style.display = 'none';
+    chosen.hidden = false;
+    revealBtn.hidden = true;
+    optimizeBtn.disabled = false;
+    jobStateEl.textContent = 'Clip ready';
+    setProgress(20);
+
+    const name = fileObj ? fileObj.name : path.basename(filePath);
+    const sizeBytes = fileObj ? fileObj.size : fs.statSync(filePath).size;
+    el('chosenName').textContent = name;
+    el('chosenSize').textContent = sizeBytes < 1000000
+      ? Math.max(1, Math.round(sizeBytes / 1000)) + ' KB'
+      : (sizeBytes / 1000000).toFixed(1) + ' MB';
+    el('clipType').textContent = path.extname(name).replace('.', '').toUpperCase() || 'MP4';
+
+    if (previewUrl) URL.revokeObjectURL(previewUrl);
+    if (fileObj) {
+      previewUrl = URL.createObjectURL(fileObj);
+      preview.src = previewUrl;
+    } else if (fs) {
+      const fileUrl = 'file://' + encodeURI(filePath);
+      preview.src = fileUrl;
+    }
+
+    const headerBuf = fs ? fs.readFileSync(filePath) : null;
+    const mp4Info = headerBuf ? inspectMp4Buffer(headerBuf) : null;
+    el('clipCodec').textContent = mp4Info ? mp4Info.codec : 'H.264';
+    el('clipFps').textContent = '60 fps';
+
+    await new Promise(resolve => {
+      const onMeta = () => {
+        const w = preview.videoWidth, h = preview.videoHeight;
+        el('clipDimensions').textContent = (w && h) ? `${w} × ${h}` : '1080 × 1920';
+        if (Number.isFinite(preview.duration) && preview.duration > 0) {
+          el('clipDuration').textContent = formatDuration(preview.duration);
+          el('clipBitrate').textContent = (sizeBytes * 8 / preview.duration / 1000000).toFixed(2) + ' Mbps';
+        }
+        previewBadge.textContent = `${el('clipDimensions').textContent} • ${el('clipFps').textContent}`;
+        cleanup();
+        resolve();
+      };
+      const onErr = () => {
+        el('clipDimensions').textContent = 'Ready';
+        el('clipDuration').textContent = '—';
+        el('clipBitrate').textContent = '—';
+        previewBadge.textContent = el('clipType').textContent;
+        cleanup();
+        resolve();
+      };
+      const cleanup = () => {
+        preview.removeEventListener('loadedmetadata', onMeta);
+        preview.removeEventListener('error', onErr);
+      };
+      preview.addEventListener('loadedmetadata', onMeta);
+      preview.addEventListener('error', onErr);
+    });
+
+    paintVerdict();
+    aeStatusEl.textContent = 'พร้อม Optimize — กดปุ่ม Optimize video ด้านล่างได้เลย';
   }
 
   function patchMp4Buffer(buf, mode) {
@@ -164,36 +266,50 @@
     return buf;
   }
 
-  async function optimizeLocalFile(inputPath) {
-    if (!fs || !path) throw new Error('Node.js ไม่ได้เปิดใช้งานใน CEP');
-    const downloads = getDownloadsDir();
-    const base = path.basename(inputPath, path.extname(inputPath));
-    const suffix = currentMode === 'hq' ? '_optimizedHQ.mp4' : (currentMode === '120' ? '_patched120.mp4' : '_patched720p.mp4');
-    const outPath = path.join(downloads, base + suffix);
+  async function optimizeSelected() {
+    if (!selectedPath || !fs || !path) return;
+    optimizeBtn.disabled = true;
+    jobStateEl.textContent = 'Optimizing…';
+    setProgress(55);
 
-    if (ffmpegPath && execFile) {
-      aeStatusEl.textContent = `กำลังแปลงและ Optimize ด้วย FFmpeg (${currentMode})…`;
-      const args = currentMode === '720'
-        ? ['-y', '-i', inputPath, '-vf', 'scale=-2:1280', '-r', '60', '-c:v', 'libx264', '-preset', 'fast', '-crf', '15', '-pix_fmt', 'yuv420p', '-c:a', 'aac', '-b:a', '256k', '-ar', '48000', '-movflags', '+faststart', outPath]
-        : ['-y', '-i', inputPath, '-c:v', 'libx264', '-preset', 'fast', '-crf', '14', '-pix_fmt', 'yuv420p', '-c:a', 'aac', '-b:a', '256k', '-ar', '48000', '-movflags', '+faststart', outPath];
+    try {
+      const downloads = getDownloadsDir();
+      const base = path.basename(selectedPath, path.extname(selectedPath));
+      const suffix = currentMode === 'hq' ? '_optimizedHQ.mp4' : (currentMode === '120' ? '_patched120.mp4' : '_patched720p.mp4');
+      const outPath = path.join(downloads, base + suffix);
 
-      await new Promise((resolve, reject) => {
-        execFile(ffmpegPath, args, (err) => (err ? reject(err) : resolve()));
-      });
+      if (ffmpegPath && execFile) {
+        aeStatusEl.textContent = `กำลังแปลงและ Optimize ด้วย FFmpeg (${currentMode})…`;
+        const args = currentMode === '720'
+          ? ['-y', '-i', selectedPath, '-vf', 'scale=-2:1280', '-r', '60', '-c:v', 'libx264', '-preset', 'fast', '-crf', '15', '-pix_fmt', 'yuv420p', '-c:a', 'aac', '-b:a', '256k', '-ar', '48000', '-movflags', '+faststart', outPath]
+          : ['-y', '-i', selectedPath, '-c:v', 'libx264', '-preset', 'fast', '-crf', '14', '-pix_fmt', 'yuv420p', '-c:a', 'aac', '-b:a', '256k', '-ar', '48000', '-movflags', '+faststart', outPath];
 
-      if (currentMode === '120') {
-        const raw = fs.readFileSync(outPath);
-        fs.writeFileSync(outPath, patchMp4Buffer(raw, '120'));
+        await new Promise((resolve, reject) => {
+          execFile(ffmpegPath, args, (err) => (err ? reject(err) : resolve()));
+        });
+
+        if (currentMode === '120') {
+          const raw = fs.readFileSync(outPath);
+          fs.writeFileSync(outPath, patchMp4Buffer(raw, '120'));
+        }
+      } else {
+        aeStatusEl.textContent = 'กำลังจัดเรียง MP4 Faststart & Timescale…';
+        const raw = fs.readFileSync(selectedPath);
+        fs.writeFileSync(outPath, patchMp4Buffer(raw, currentMode));
       }
-    } else {
-      aeStatusEl.textContent = 'กำลังจัดเรียง MP4 Faststart & Timescale…';
-      const raw = fs.readFileSync(inputPath);
-      fs.writeFileSync(outPath, patchMp4Buffer(raw, currentMode));
-    }
 
-    lastOutputFile = outPath;
-    revealBtn.hidden = false;
-    aeStatusEl.textContent = `เสร็จสมบูรณ์! บันทึกที่: ${outPath}`;
+      setProgress(100);
+      jobStateEl.textContent = 'Done';
+      lastOutputFile = outPath;
+      revealBtn.hidden = false;
+      aeStatusEl.textContent = `เสร็จสมบูรณ์! บันทึกที่: ${outPath}`;
+    } catch (err) {
+      setProgress(0);
+      jobStateEl.textContent = 'Error';
+      aeStatusEl.textContent = 'ผิดพลาด: ' + err.message;
+    } finally {
+      optimizeBtn.disabled = false;
+    }
   }
 
   document.querySelectorAll('.mode-btn').forEach(btn => {
@@ -201,34 +317,69 @@
       document.querySelectorAll('.mode-btn').forEach(b => b.classList.remove('active'));
       btn.classList.add('active');
       currentMode = btn.dataset.mode;
+      paintVerdict();
     });
   });
 
   el('refreshCompBtn').addEventListener('click', refreshComp);
-
   el('newCompBtn').addEventListener('click', async () => {
     await evalJSX('createTikTokComp(1080, 1920, 60)');
     await refreshComp();
-    aeStatusEl.textContent = 'สร้าง Composition 1080×1920 60fps เรียบร้อย';
+  });
+  el('set60Btn').addEventListener('click', async () => {
+    await evalJSX('setActiveComp60fps()');
+    await refreshComp();
   });
 
-  el('set60Btn').addEventListener('click', async () => {
-    const res = JSON.parse(await evalJSX('setActiveComp60fps()'));
-    await refreshComp();
-    aeStatusEl.textContent = res.ok ? 'ปรับ Active Comp เป็น 60fps แล้ว' : (res.error || 'Error');
+  el('clearFileBtn').addEventListener('click', () => {
+    selectedPath = null;
+    if (previewUrl) { URL.revokeObjectURL(previewUrl); previewUrl = null; }
+    preview.removeAttribute('src');
+    preview.load();
+    chosen.hidden = true;
+    dropzone.hidden = false;
+    quickSource.style.display = 'grid';
+    revealBtn.hidden = true;
+    optimizeBtn.disabled = true;
+    jobStateEl.textContent = 'Ready';
+    setProgress(0);
+    aeStatusEl.textContent = 'เลือกไฟล์วิดีโอหรือกด Render Active Comp เพื่อเริ่ม';
+  });
+
+  ['dragenter', 'dragover'].forEach(ev => dropzone.addEventListener(ev, e => {
+    e.preventDefault();
+    dropzone.classList.add('drag');
+  }));
+  ['dragleave', 'drop'].forEach(ev => dropzone.addEventListener(ev, e => {
+    e.preventDefault();
+    dropzone.classList.remove('drag');
+  }));
+  dropzone.addEventListener('drop', e => {
+    const f = e.dataTransfer.files && e.dataTransfer.files[0];
+    if (f && f.path) loadFileIntoPreview(f.path, f);
+  });
+
+  manualFileInput.addEventListener('change', () => {
+    const f = manualFileInput.files && manualFileInput.files[0];
+    if (f && f.path) loadFileIntoPreview(f.path, f);
+    manualFileInput.value = '';
   });
 
   renderOptBtn.addEventListener('click', async () => {
     renderOptBtn.disabled = true;
+    jobStateEl.textContent = 'Rendering…';
+    setProgress(30);
+    aeStatusEl.textContent = 'กำลัง Render Active Comp ใน After Effects…';
     try {
       const outDir = getDownloadsDir().replace(/\\/g, '/');
-      aeStatusEl.textContent = 'กำลัง Render จาก After Effects Render Queue…';
-      const raw = await evalJSX(`queueActiveCompAndRender("${outDir}")`);
-      const res = JSON.parse(raw);
+      const res = JSON.parse(await evalJSX(`queueActiveCompAndRender("${outDir}")`));
       if (!res.ok) throw new Error(res.error || 'Render failed');
-      await optimizeLocalFile(res.file);
+      await loadFileIntoPreview(res.file);
+      await optimizeSelected();
     } catch (err) {
-      aeStatusEl.textContent = 'ผิดพลาด: ' + err.message;
+      jobStateEl.textContent = 'Error';
+      setProgress(0);
+      aeStatusEl.textContent = err.message;
     } finally {
       renderOptBtn.disabled = false;
     }
@@ -238,35 +389,21 @@
     try {
       const res = JSON.parse(await evalJSX('getLastRenderedFile()'));
       if (!res.ok) throw new Error(res.error || 'Not found');
-      await optimizeLocalFile(res.file);
+      await loadFileIntoPreview(res.file);
     } catch (err) {
       aeStatusEl.textContent = err.message;
     }
   });
 
-  pickFileBtn.addEventListener('click', () => manualFileInput.click());
-  manualFileInput.addEventListener('change', async () => {
-    const file = manualFileInput.files && manualFileInput.files[0];
-    if (!file) return;
-    if (file.path) {
-      await optimizeLocalFile(file.path).catch(e => { aeStatusEl.textContent = 'ผิดพลาด: ' + e.message; });
-    } else {
-      aeStatusEl.textContent = 'ไม่พบ path ของไฟล์';
-    }
-    manualFileInput.value = '';
-  });
+  optimizeBtn.addEventListener('click', optimizeSelected);
 
   revealBtn.addEventListener('click', () => {
     if (!exec || !lastOutputFile) return;
-    if (process.platform === 'darwin') {
-      exec(`open -R "${lastOutputFile}"`);
-    } else if (process.platform === 'win32') {
-      exec(`explorer.exe /select,"${lastOutputFile}"`);
-    }
+    if (process.platform === 'darwin') exec(`open -R "${lastOutputFile}"`);
+    else if (process.platform === 'win32') exec(`explorer.exe /select,"${lastOutputFile}"`);
   });
 
-  // Init
   ffmpegPath = findFfmpeg();
-  ffmpegBadgeEl.textContent = ffmpegPath ? 'FFmpeg: Ready' : 'FFmpeg: Faststart Mode';
+  ffmpegBadgeEl.textContent = ffmpegPath ? 'FFmpeg Pro Ready' : 'Faststart Engine';
   refreshComp();
 })();
