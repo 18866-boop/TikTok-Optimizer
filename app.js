@@ -465,31 +465,27 @@
 
   // Sync left-side Interactive Demo tabs with AE Panel iframe
   const demoCopy = {
-    main: {
+    setup: {
       title: 'Quick Comp Setup',
-      desc: 'สร้าง Composition ขนาด 1080×1920 @ 60fps สำหรับ TikTok หรือปรับเฟรมเรตของ Comp ปัจจุบันเป็น 60fps ได้ในคลิกเดียว'
+      desc: 'สร้าง Composition ขนาด 1080×1920 @ 60fps สำหรับ TikTok หรือปรับสัดส่วนและเฟรมเรตของ Comp ปัจจุบันได้ในคลิกเดียว'
     },
-    motion: {
-      title: 'Auto 60fps & Frame Cleaner',
-      desc: 'ปรับความลื่นไหล 60fps และสแกนลบเฟรมซ้ำ (Remove Repeated Frames) เพื่อลดอาการกระตุกก่อนส่งออก'
+    prep: {
+      title: 'Layer & Frame Prep',
+      desc: 'จัดสเกล Layer ให้พอดีกรอบ 9:16 เปิดเส้นไกด์ TikTok UI Safe Zone และเปิด Motion Blur + Pixel Motion Blending อัตโนมัติ'
     },
-    render: {
+    optimize: {
       title: 'Render & Live Preview',
-      desc: 'สั่ง Render Active Comp หรือวางไฟล์เพื่อพรีวิวและทดสอบ Optimize (720/60, Syndicate HQ, 120fps) ได้ทันที'
-    },
-    library: {
-      title: 'TikTok Presets & Safe Zones',
-      desc: 'เรียกใช้พรีเซ็ต 9:16, เส้นไกด์ขอบจอ TikTok UI Safe Zone และฟิลเตอร์เพิ่มความคมชัด'
+      desc: 'สั่ง Render Active Comp หรือวางไฟล์เพื่อพรีวิวและทดสอบ Optimize (720p 60, Original HQ, 120fps) ได้ทันที'
     },
     export: {
-      title: 'MP4 Faststart & Timescale',
-      desc: 'ย้าย moov atom มาไว้ข้างหน้า อัปเดต stco/co64 และแพตช์ mvhd timescale เพื่อป้องกัน TikTok ลดคุณภาพคลิป'
+      title: 'MP4 Container & Atom Inspector',
+      desc: 'กำหนดค่า Faststart (moov), อัปเดต stco/co64, แพตช์ timescale และตรวจโครงสร้าง Atom ของไฟล์ MP4 ได้โดยตรง'
     }
   };
 
   function setDemoTab(tab) {
     document.querySelectorAll('.ae-demo-tab').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
-    const info = demoCopy[tab] || demoCopy.main;
+    const info = demoCopy[tab] || demoCopy.setup;
     if (el('aeDemoTitle')) el('aeDemoTitle').textContent = info.title;
     if (el('aeDemoDesc')) el('aeDemoDesc').textContent = info.desc;
   }

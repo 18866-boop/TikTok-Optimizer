@@ -57,6 +57,106 @@ function setActiveComp60fps() {
   }
 }
 
+function setActiveComp9x16() {
+  try {
+    var comp = app.project.activeItem;
+    if (!comp || !(comp instanceof CompItem)) {
+      return '{"ok":false,"error":"No active composition selected"}';
+    }
+    app.beginUndoGroup("Set 9:16 (1080x1920)");
+    comp.width = 1080;
+    comp.height = 1920;
+    app.endUndoGroup();
+    return '{"ok":true,"width":1080,"height":1920}';
+  } catch (e) {
+    return '{"ok":false,"error":"' + _jsonEscape(e.toString()) + '"}';
+  }
+}
+
+function fitSelectedLayersToFrame() {
+  try {
+    var comp = app.project.activeItem;
+    if (!comp || !(comp instanceof CompItem)) {
+      return '{"ok":false,"error":"No active composition"}';
+    }
+    var layers = comp.selectedLayers;
+    if (!layers || layers.length === 0) {
+      return '{"ok":false,"error":"กรุณาเลือก Layer ก่อน"}';
+    }
+    app.beginUndoGroup("Fit Layers to 9:16");
+    for (var i = 0; i < layers.length; i++) {
+      var l = layers[i];
+      var rect = l.sourceRectAtTime(comp.time, false);
+      if (rect && rect.width > 0 && rect.height > 0) {
+        var sx = (comp.width / rect.width) * 100;
+        var sy = (comp.height / rect.height) * 100;
+        var s = Math.max(sx, sy);
+        l.property("Scale").setValue([s, s]);
+        l.property("Position").setValue([comp.width / 2, comp.height / 2]);
+      }
+    }
+    app.endUndoGroup();
+    return '{"ok":true,"count":' + layers.length + '}';
+  } catch (e) {
+    return '{"ok":false,"error":"' + _jsonEscape(e.toString()) + '"}';
+  }
+}
+
+function addTikTokSafeGuide() {
+  try {
+    var comp = app.project.activeItem;
+    if (!comp || !(comp instanceof CompItem)) {
+      return '{"ok":false,"error":"No active composition"}';
+    }
+    app.beginUndoGroup("Add TikTok Safe Zone Guide");
+    var existing = comp.layer("TikTok_Safe_Guide");
+    if (existing) existing.remove();
+    var shapeLayer = comp.layers.addShape();
+    shapeLayer.name = "TikTok_Safe_Guide";
+    shapeLayer.guideLayer = true;
+    shapeLayer.locked = true;
+    var contents = shapeLayer.property("Contents");
+    var rectGroup = contents.addProperty("ADBE Vector Group");
+    var rect = rectGroup.property("Contents").addProperty("ADBE Vector Shape - Rect");
+    rect.property("Size").setValue([comp.width * 0.82, comp.height * 0.72]);
+    rect.property("Position").setValue([0, -comp.height * 0.04]);
+    var stroke = rectGroup.property("Contents").addProperty("ADBE Vector Graphic - Stroke");
+    stroke.property("Color").setValue([1, 1, 1]);
+    stroke.property("Stroke Width").setValue(3);
+    shapeLayer.property("Opacity").setValue(45);
+    app.endUndoGroup();
+    return '{"ok":true}';
+  } catch (e) {
+    return '{"ok":false,"error":"' + _jsonEscape(e.toString()) + '"}';
+  }
+}
+
+function enableSmoothLayers() {
+  try {
+    var comp = app.project.activeItem;
+    if (!comp || !(comp instanceof CompItem)) {
+      return '{"ok":false,"error":"No active composition"}';
+    }
+    var layers = comp.selectedLayers;
+    if (!layers || layers.length === 0) {
+      return '{"ok":false,"error":"กรุณาเลือก Layer ก่อน"}';
+    }
+    app.beginUndoGroup("Enable Motion Blur & Frame Blending");
+    comp.motionBlur = true;
+    comp.frameBlending = true;
+    for (var i = 0; i < layers.length; i++) {
+      layers[i].motionBlur = true;
+      if (layers[i].canSetTimeRemapEnabled) {
+        layers[i].frameBlendingType = FrameBlendingType.PIXEL_MOTION;
+      }
+    }
+    app.endUndoGroup();
+    return '{"ok":true,"count":' + layers.length + '}';
+  } catch (e) {
+    return '{"ok":false,"error":"' + _jsonEscape(e.toString()) + '"}';
+  }
+}
+
 function queueActiveCompAndRender(outputDirPath) {
   try {
     var comp = app.project.activeItem;

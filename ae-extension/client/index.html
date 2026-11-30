@@ -7,26 +7,26 @@
 </head>
 <body>
   <div class="ae-panel">
-    <!-- Top Banner -->
-    <div class="ae-banner">
-      <div class="ae-banner-title">
-        <span class="ae-wordmark">TIKTOK OPTIMIZER</span>
-        <small id="ffmpegBadge">AE 2022–2026</small>
+    <header class="ae-banner">
+      <div class="ae-brand">
+        <span class="ae-mark">◆</span>
+        <div>
+          <strong>TIKTOK OPTIMIZER</strong>
+          <small id="ffmpegBadge">AE 2022–2026</small>
+        </div>
       </div>
-      <button type="button" class="ae-gear-btn" id="gearBtn" title="Settings">⚙</button>
-    </div>
+      <span class="ae-pill" id="jobBadge">Ready</span>
+    </header>
 
-    <!-- 5 Panel Tabs -->
     <nav class="ae-tabs" role="tablist">
-      <button type="button" class="ae-tab active" data-tab="main">Main</button>
-      <button type="button" class="ae-tab" data-tab="motion">Motion</button>
-      <button type="button" class="ae-tab" data-tab="render">Render</button>
-      <button type="button" class="ae-tab" data-tab="library">Library</button>
+      <button type="button" class="ae-tab active" data-tab="setup">Setup</button>
+      <button type="button" class="ae-tab" data-tab="prep">Prep</button>
+      <button type="button" class="ae-tab" data-tab="optimize">Optimize</button>
       <button type="button" class="ae-tab" data-tab="export">Export</button>
     </nav>
 
-    <!-- Tab: Main -->
-    <section class="ae-tab-pane active" data-pane="main">
+    <!-- Tab 1: Setup -->
+    <section class="ae-tab-pane active" data-pane="setup">
       <div class="ae-box">
         <div class="ae-box-head">
           <span>Active Composition</span>
@@ -36,50 +36,41 @@
         <div class="ae-comp-sub" id="compMeta">1080×1920 • 30 fps • 15s</div>
       </div>
 
-      <button type="button" class="ae-btn-white" id="newCompBtn">Create 1080×1920 60fps Comp</button>
+      <button type="button" class="ae-btn-white" id="newCompBtn">+ New 1080×1920 60fps Comp</button>
 
       <div class="ae-box">
-        <div class="ae-box-title">Quick Comp Setup</div>
+        <div class="ae-box-title">Quick Comp Actions</div>
         <div class="ae-row-2">
           <button type="button" class="ae-btn-dark" id="set60Btn">Set 60fps</button>
-          <button type="button" class="ae-btn-dark" id="refreshCompBtn">Refresh Comp</button>
+          <button type="button" class="ae-btn-dark" id="set9x16Btn">Set 9:16</button>
         </div>
+        <button type="button" class="ae-btn-dark" id="refreshCompBtn">Refresh Comp Info</button>
       </div>
     </section>
 
-    <!-- Tab: Motion -->
-    <section class="ae-tab-pane" data-pane="motion">
-      <button type="button" class="ae-btn-white" id="autoTwixtorBtn">Run Auto 60fps Smooth</button>
-
+    <!-- Tab 2: Prep -->
+    <section class="ae-tab-pane" data-pane="prep">
       <div class="ae-box">
-        <div class="ae-box-title">Remove Repeated Frames</div>
-        <div class="ae-field">
-          <span>Accuracy</span>
-          <select id="motionAcc" class="ae-select">
-            <option value="high" selected>High</option>
-            <option value="medium">Medium</option>
-            <option value="ultra">Ultra</option>
-          </select>
-        </div>
-        <label class="ae-check"><input type="checkbox" id="chkSmall"> <span>Detect small movements</span></label>
-        <label class="ae-check"><input type="checkbox" id="chkFast" checked> <span>Fast sampling</span></label>
+        <div class="ae-box-title">Layer &amp; Frame Prep</div>
+        <p class="ae-hint">จัดการสเกลเลเยอร์ เส้นไกด์ TikTok UI และความลื่นไหลของภาพในคลิกเดียว</p>
+        <button type="button" class="ae-btn-white" id="fitLayerBtn">Fit Selected Layer to 9:16</button>
+        <button type="button" class="ae-btn-dark" id="safeGuideBtn">Toggle TikTok UI Safe Guide</button>
+        <button type="button" class="ae-btn-dark" id="smoothLayerBtn">Enable Motion Blur + Blending</button>
+      </div>
 
-        <div class="ae-row-2" style="margin-top: 6px;">
-          <button type="button" class="ae-btn-white-sm" id="runScriptBtn">Run Script</button>
-          <button type="button" class="ae-btn-dark" id="cancelScriptBtn">Cancel</button>
+      <div class="ae-box" id="prepSummaryBox">
+        <div class="ae-box-head">
+          <span>Prep Checklist</span>
+          <span class="ae-pill" id="prepBadge">0 / 3</span>
         </div>
-
-        <p class="ae-hint">Select one unretimed video or precomp. Frames are sampled before layer masks and effects.</p>
-        <div class="ae-box-sub">Output</div>
-        <select class="ae-select full">
-          <option>Selected layer • join Time Remap keys</option>
-          <option>New precomp • 60fps optical flow</option>
-        </select>
+        <div class="ae-check-row" id="prepFitState">○ Fit Layer 9:16</div>
+        <div class="ae-check-row" id="prepGuideState">○ TikTok UI Safe Guide</div>
+        <div class="ae-check-row" id="prepSmoothState">○ Motion Blur &amp; Blending</div>
       </div>
     </section>
 
-    <!-- Tab: Render -->
-    <section class="ae-tab-pane" data-pane="render">
+    <!-- Tab 3: Optimize -->
+    <section class="ae-tab-pane" data-pane="optimize">
       <div class="ae-row-2">
         <button type="button" class="ae-btn-white-sm" id="renderOptBtn">Render Active Comp</button>
         <button type="button" class="ae-btn-dark" id="lastRenderBtn">Use Last Render</button>
@@ -94,8 +85,11 @@
       <div class="ae-chosen" id="aeChosen" hidden>
         <div class="ae-preview-wrap">
           <video id="aePreview" controls playsinline muted preload="metadata"></video>
+          <div class="ae-safe-overlay" id="safeOverlay" hidden>
+            <div class="ae-safe-box">TikTok Safe Zone</div>
+          </div>
           <span class="ae-preview-badge" id="previewBadge">Preview</span>
-          <button type="button" class="ae-clear-btn" id="clearFileBtn">✕</button>
+          <button type="button" class="ae-clear-btn" id="clearFileBtn" title="ลบคลิป">✕</button>
         </div>
         <div class="ae-telemetry">
           <div><span>Res</span><strong id="clipDimensions">—</strong></div>
@@ -105,8 +99,8 @@
       </div>
 
       <div class="ae-modes">
-        <button type="button" class="mode-btn" data-mode="720">720/60</button>
-        <button type="button" class="mode-btn active" data-mode="hq">Syndicate HQ</button>
+        <button type="button" class="mode-btn" data-mode="720">720p 60</button>
+        <button type="button" class="mode-btn active" data-mode="hq">Original HQ</button>
         <button type="button" class="mode-btn" data-mode="120">120fps</button>
       </div>
 
@@ -114,33 +108,29 @@
       <button type="button" class="ae-btn-white" id="optimizeBtn" disabled>Optimize &amp; Save MP4</button>
     </section>
 
-    <!-- Tab: Library -->
-    <section class="ae-tab-pane" data-pane="library">
-      <div class="ae-box">
-        <div class="ae-box-title">TikTok Aspect &amp; Safe Zones</div>
-        <div class="ae-preset-list">
-          <button type="button" class="ae-preset-item" data-preset="9:16 Reels/TikTok">9:16 Fullscreen (1080×1920) <span>Apply</span></button>
-          <button type="button" class="ae-preset-item" data-preset="TikTok UI Safe Guide">TikTok UI Safe Margin Guide <span>Apply</span></button>
-          <button type="button" class="ae-preset-item" data-preset="4K Upscale Sharp">Sharpen + Unsharp Mask <span>Apply</span></button>
-        </div>
-      </div>
-    </section>
-
-    <!-- Tab: Export -->
+    <!-- Tab 4: Export -->
     <section class="ae-tab-pane" data-pane="export">
       <div class="ae-box">
-        <div class="ae-box-title">MP4 Container Patcher</div>
-        <label class="ae-check"><input type="checkbox" checked> <span>Move <code>moov</code> atom to front (Faststart)</span></label>
-        <label class="ae-check"><input type="checkbox" checked> <span>Update <code>stco</code> &amp; <code>co64</code> offsets</span></label>
-        <label class="ae-check"><input type="checkbox" id="chkTimescale"> <span>Normalize <code>mvhd</code> timescale (120fps)</span></label>
-        <button type="button" class="ae-btn-dark" id="revealBtn" style="margin-top: 6px;">Open Downloads Folder</button>
+        <div class="ae-box-title">MP4 Container Options</div>
+        <label class="ae-check"><input type="checkbox" id="optFaststart" checked> <span>Faststart (<code>moov</code> before <code>mdat</code>)</span></label>
+        <label class="ae-check"><input type="checkbox" id="optOffsets" checked> <span>Update <code>stco</code> / <code>co64</code> offsets</span></label>
+        <label class="ae-check"><input type="checkbox" id="optTimescale"> <span>Normalize <code>mvhd</code> timescale (120fps)</span></label>
       </div>
+
+      <div class="ae-box">
+        <div class="ae-box-head">
+          <span>Atom Inspector</span>
+          <button type="button" class="ae-mini-btn" id="inspectAtomsBtn">Inspect MP4</button>
+        </div>
+        <div class="ae-atom-log" id="atomLog">ยังไม่ได้ตรวจไฟล์ — โหลดคลิปในแท็บ Optimize แล้วกด Inspect MP4</div>
+      </div>
+
+      <button type="button" class="ae-btn-dark" id="revealBtn">Open Downloads Folder</button>
     </section>
 
-    <!-- Status + Panel Footer -->
-    <div class="ae-status-bar" id="aeStatus">พร้อมใช้งาน — เลือกแท็บหรือกดปุ่มด้านบน</div>
+    <div class="ae-status-bar" id="aeStatus">พร้อมใช้งาน — กดทดสอบได้ทุกปุ่ม</div>
     <footer class="ae-footer">
-      <span id="footerMode">TikTok Optimizer • interactive demo</span>
+      <span id="footerMode">TikTok Optimizer • Interactive Demo</span>
       <span>AE</span>
     </footer>
   </div>

@@ -16,9 +16,11 @@
   const compMetaEl = el('compMeta');
   const compBadgeEl = el('compBadge');
   const ffmpegBadgeEl = el('ffmpegBadge');
+  const jobBadgeEl = el('jobBadge');
   const dropzone = el('aeDropzone');
   const chosen = el('aeChosen');
   const preview = el('aePreview');
+  const safeOverlay = el('safeOverlay');
   const previewBadge = el('previewBadge');
   const progressFill = el('progressFill');
   const aeStatusEl = el('aeStatus');
@@ -27,6 +29,7 @@
   const renderOptBtn = el('renderOptBtn');
   const lastRenderBtn = el('lastRenderBtn');
   const manualFileInput = el('manualFileInput');
+  const atomLogEl = el('atomLog');
 
   let currentMode = 'hq';
   let ffmpegPath = null;
@@ -38,14 +41,38 @@
   const simComp = {
     ok: true,
     name: 'TikTok_Edit_Main',
-    width: 1080,
-    height: 1920,
+    width: 1920,
+    height: 1080,
     fps: 30,
     duration: 15
   };
 
+  const prepState = { fit: false, guide: false, smooth: false };
+
   function setProgress(pct) {
     if (progressFill) progressFill.style.width = Math.max(0, Math.min(100, pct)) + '%';
+  }
+
+  function setStatus(text, badge = 'Ready') {
+    aeStatusEl.textContent = text;
+    if (jobBadgeEl) jobBadgeEl.textContent = badge;
+  }
+
+  function updatePrepUI() {
+    const count = (prepState.fit ? 1 : 0) + (prepState.guide ? 1 : 0) + (prepState.smooth ? 1 : 0);
+    el('prepBadge').textContent = `${count} / 3`;
+    el('prepBadge').className = count === 3 ? 'ae-pill ok' : 'ae-pill';
+
+    el('prepFitState').textContent = (prepState.fit ? '✓ ' : '○ ') + 'Fit Layer 9:16';
+    el('prepFitState').className = 'ae-check-row' + (prepState.fit ? ' done' : '');
+
+    el('prepGuideState').textContent = (prepState.guide ? '✓ ' : '○ ') + 'TikTok UI Safe Guide';
+    el('prepGuideState').className = 'ae-check-row' + (prepState.guide ? ' done' : '');
+
+    el('prepSmoothState').textContent = (prepState.smooth ? '✓ ' : '○ ') + 'Motion Blur & Blending';
+    el('prepSmoothState').className = 'ae-check-row' + (prepState.smooth ? ' done' : '');
+
+    if (safeOverlay) safeOverlay.hidden = !prepState.guide;
   }
 
   function switchTab(tabName, notifyParent = true) {
@@ -86,32 +113,28 @@
     await new Promise(resolve => {
       const timer = setInterval(() => {
         const t = frame / totalFrames;
-        const grad = ctx.createLinearGradient(0, 0, 360, 640);
-        grad.addColorStop(0, '#070912');
-        grad.addColorStop(0.5, '#0c1c2c');
-        grad.addColorStop(1, '#1a0918');
-        ctx.fillStyle = grad;
+        ctx.fillStyle = '#09090b';
         ctx.fillRect(0, 0, 360, 640);
 
-        ctx.strokeStyle = '#00f2ea';
-        ctx.lineWidth = 4;
-        ctx.beginPath();
-        ctx.arc(180, 300, 60 + Math.sin(t * Math.PI * 2) * 18, 0, Math.PI * 2);
-        ctx.stroke();
-
-        ctx.strokeStyle = '#ff0050';
+        ctx.strokeStyle = 'rgba(255,255,255,0.85)';
         ctx.lineWidth = 3;
         ctx.beginPath();
-        ctx.arc(180, 300, 88 + Math.cos(t * Math.PI * 2) * 14, 0, Math.PI * 2);
+        ctx.arc(180, 290, 56 + Math.sin(t * Math.PI * 2) * 16, 0, Math.PI * 2);
+        ctx.stroke();
+
+        ctx.strokeStyle = 'rgba(255,255,255,0.28)';
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.arc(180, 290, 86 + Math.cos(t * Math.PI * 2) * 12, 0, Math.PI * 2);
         ctx.stroke();
 
         ctx.fillStyle = '#ffffff';
-        ctx.font = 'bold 22px -apple-system, sans-serif';
+        ctx.font = 'bold 20px -apple-system, sans-serif';
         ctx.textAlign = 'center';
-        ctx.fillText('TikTok Optimizer', 180, 440);
-        ctx.fillStyle = '#00f2ea';
-        ctx.font = 'bold 14px -apple-system, sans-serif';
-        ctx.fillText(`${simComp.width}×${simComp.height} • ${simComp.fps}fps`, 180, 470);
+        ctx.fillText('TIKTOK OPTIMIZER', 180, 435);
+        ctx.fillStyle = '#a1a1aa';
+        ctx.font = '600 13px -apple-system, sans-serif';
+        ctx.fillText(`${simComp.width}×${simComp.height} • ${simComp.fps}fps`, 180, 462);
 
         frame++;
         if (frame >= totalFrames) {
@@ -139,8 +162,16 @@
     }
     if (script.startsWith('setActiveComp60fps')) {
       simComp.fps = 60;
-      return Promise.resolve('{"ok":true,"fps":60}');
+      return Promise.resolve('{"ok":true}');
     }
+    if (script.startsWith('setActiveComp9x16')) {
+      simComp.width = 1080;
+      simComp.height = 1920;
+      return Promise.resolve('{"ok":true}');
+    }
+    if (script.startsWith('fitSelectedLayersToFrame')) return Promise.resolve('{"ok":true,"count":1}');
+    if (script.startsWith('addTikTokSafeGuide')) return Promise.resolve('{"ok":true}');
+    if (script.startsWith('enableSmoothLayers')) return Promise.resolve('{"ok":true,"count":1}');
     return Promise.resolve('{"ok":false}');
   }
 
@@ -196,10 +227,14 @@
     el('clipFps').textContent = `${simComp.fps} fps`;
     el('clipDimensions').textContent = `${simComp.width}×${simComp.height}`;
     previewBadge.textContent = `${simComp.width}×${simComp.height} • ${simComp.fps}fps`;
-    aeStatusEl.textContent = 'พร้อม Optimize — กด Optimize & Save MP4 ได้เลย';
+    setStatus('พร้อม Optimize — กด Optimize & Save MP4 ได้เลย', 'Clip Ready');
   }
 
   function patchMp4ArrayBuffer(arrayBuffer, mode) {
+    const doFaststart = el('optFaststart') ? el('optFaststart').checked : true;
+    const doOffsets = el('optOffsets') ? el('optOffsets').checked : true;
+    const doTimescale = (mode === '120') || (el('optTimescale') && el('optTimescale').checked);
+
     const data = new Uint8Array(arrayBuffer);
     const view = new DataView(arrayBuffer);
     let moovStart = -1, moovSize = 0, mdatStart = -1, pos = 0;
@@ -219,11 +254,11 @@
     if (moovStart !== -1 && moovSize > 0) {
       const moovBytes = data.slice(moovStart, moovStart + moovSize);
       const moovView = new DataView(moovBytes.buffer);
-      const needShift = moovStart > mdatStart && mdatStart > 0;
+      const needShift = doFaststart && moovStart > mdatStart && mdatStart > 0;
 
       for (let i = 0; i <= moovBytes.length - 12; i++) {
         const b0 = moovBytes[i], b1 = moovBytes[i + 1], b2 = moovBytes[i + 2], b3 = moovBytes[i + 3];
-        if (needShift && b0 === 0x73 && b1 === 0x74 && b2 === 0x63 && b3 === 0x6f) {
+        if (needShift && doOffsets && b0 === 0x73 && b1 === 0x74 && b2 === 0x63 && b3 === 0x6f) {
           const count = moovView.getUint32(i + 8, false);
           if (i + 12 + count * 4 <= moovBytes.length) {
             for (let e = 0; e < count; e++) {
@@ -232,7 +267,7 @@
             }
           }
         }
-        if (needShift && b0 === 0x63 && b1 === 0x6f && b2 === 0x36 && b3 === 0x34) {
+        if (needShift && doOffsets && b0 === 0x63 && b1 === 0x6f && b2 === 0x36 && b3 === 0x34) {
           const count = moovView.getUint32(i + 8, false);
           if (i + 12 + count * 8 <= moovBytes.length) {
             for (let e = 0; e < count; e++) {
@@ -241,7 +276,7 @@
             }
           }
         }
-        if (mode === '120' && b0 === 0x6d && b1 === 0x76 && b2 === 0x68 && b3 === 0x64 && moovBytes[i + 4] === 0 && i + 24 <= moovBytes.length) {
+        if (doTimescale && b0 === 0x6d && b1 === 0x76 && b2 === 0x68 && b3 === 0x64 && moovBytes[i + 4] === 0 && i + 24 <= moovBytes.length) {
           const oldScale = moovView.getUint32(i + 16, false);
           const oldDur = moovView.getUint32(i + 20, false);
           if (oldScale > 0 && oldScale < 60000 && oldDur > 0) {
@@ -279,7 +314,7 @@
         a.click();
         setTimeout(() => URL.revokeObjectURL(url), 5000);
         setProgress(100);
-        aeStatusEl.textContent = 'Demo: Optimize เสร็จสมบูรณ์และดาวน์โหลดแล้ว!';
+        setStatus('Optimize เสร็จสมบูรณ์และดาวน์โหลดแล้ว', 'Done');
         return;
       }
 
@@ -299,50 +334,67 @@
       }
       setProgress(100);
       lastOutputFile = outPath;
-      aeStatusEl.textContent = `เสร็จสมบูรณ์! บันทึกที่: ${outPath}`;
+      setStatus(`บันทึกไฟล์ที่: ${outPath}`, 'Done');
     } catch (err) {
       setProgress(0);
-      aeStatusEl.textContent = 'ผิดพลาด: ' + err.message;
+      setStatus('ผิดพลาด: ' + err.message, 'Error');
     } finally {
       optimizeBtn.disabled = false;
     }
   }
 
-  // Event listeners
+  // Setup Tab
   el('newCompBtn').addEventListener('click', async () => {
     await evalJSX('createTikTokComp(1080, 1920, 60)');
     await refreshComp();
-    aeStatusEl.textContent = 'สร้าง Comp 1080×1920 60fps เรียบร้อย';
+    setStatus('สร้าง Comp 1080×1920 @ 60fps เรียบร้อย', 'Updated');
   });
   el('set60Btn').addEventListener('click', async () => {
     await evalJSX('setActiveComp60fps()');
     await refreshComp();
-    aeStatusEl.textContent = 'ตั้งค่า Active Comp เป็น 60fps แล้ว';
+    setStatus('ปรับ Active Comp เป็น 60fps แล้ว', 'Updated');
   });
-  el('refreshCompBtn').addEventListener('click', refreshComp);
-
-  el('autoTwixtorBtn').addEventListener('click', () => {
-    aeStatusEl.textContent = 'Demo: ตั้งค่า Motion Smoothness 60fps ให้เลเยอร์ที่เลือกแล้ว';
+  el('set9x16Btn').addEventListener('click', async () => {
+    await evalJSX('setActiveComp9x16()');
+    await refreshComp();
+    setStatus('ปรับสัดส่วน Comp เป็น 9:16 (1080×1920) แล้ว', 'Updated');
   });
-  el('runScriptBtn').addEventListener('click', () => {
-    const acc = el('motionAcc').value;
-    aeStatusEl.textContent = `Demo: สแกนและลบเฟรมซ้ำ (Accuracy: ${acc}) เสร็จสิ้น`;
-  });
-  el('cancelScriptBtn').addEventListener('click', () => {
-    aeStatusEl.textContent = 'ยกเลิกการทำงานสคริปต์แล้ว';
+  el('refreshCompBtn').addEventListener('click', async () => {
+    await refreshComp();
+    setStatus('รีเฟรชข้อมูล Composition แล้ว', 'Ready');
   });
 
-  document.querySelectorAll('.ae-preset-item').forEach(btn => {
-    btn.addEventListener('click', () => {
-      aeStatusEl.textContent = `Demo: ใช้งานพรีเซ็ต "${btn.dataset.preset}" เรียบร้อย`;
-    });
+  // Prep Tab
+  el('fitLayerBtn').addEventListener('click', async () => {
+    const res = JSON.parse(await evalJSX('fitSelectedLayersToFrame()'));
+    if (res.ok) {
+      prepState.fit = true;
+      updatePrepUI();
+      setStatus('จัดสเกล Layer ให้พอดีกรอบ 9:16 แล้ว', 'Prepared');
+    } else setStatus(res.error || 'Error', 'Note');
+  });
+  el('safeGuideBtn').addEventListener('click', async () => {
+    await evalJSX('addTikTokSafeGuide()');
+    prepState.guide = !prepState.guide;
+    updatePrepUI();
+    setStatus(prepState.guide ? 'เปิดเส้นไกด์ TikTok UI Safe Zone แล้ว' : 'ปิดเส้นไกด์ Safe Zone แล้ว', 'Prepared');
+  });
+  el('smoothLayerBtn').addEventListener('click', async () => {
+    const res = JSON.parse(await evalJSX('enableSmoothLayers()'));
+    if (res.ok) {
+      prepState.smooth = true;
+      updatePrepUI();
+      setStatus('เปิด Motion Blur + Pixel Motion Frame Blending แล้ว', 'Prepared');
+    } else setStatus(res.error || 'Error', 'Note');
   });
 
+  // Optimize Tab
   document.querySelectorAll('.mode-btn').forEach(btn => {
     btn.addEventListener('click', () => {
       document.querySelectorAll('.mode-btn').forEach(b => b.classList.remove('active'));
       btn.classList.add('active');
       currentMode = btn.dataset.mode;
+      if (el('optTimescale')) el('optTimescale').checked = currentMode === '120';
     });
   });
 
@@ -356,6 +408,7 @@
     dropzone.hidden = false;
     optimizeBtn.disabled = true;
     setProgress(0);
+    setStatus('ลบคลิปแล้ว — เลือกไฟล์ใหม่ได้เลย', 'Ready');
   });
 
   manualFileInput.addEventListener('change', () => {
@@ -367,14 +420,13 @@
   renderOptBtn.addEventListener('click', async () => {
     renderOptBtn.disabled = true;
     setProgress(35);
-    aeStatusEl.textContent = isCEP ? 'กำลัง Render จาก After Effects…' : 'Demo: กำลัง Render คลิป 9:16…';
+    setStatus(isCEP ? 'กำลัง Render จาก After Effects…' : 'กำลังสร้าง Demo Render (9:16)…', 'Rendering');
     try {
       if (!isCEP) {
         const demoFile = await createDemoClipFile(simComp.name);
         await loadFileIntoPreview(null, demoFile);
         preview.loop = true;
         preview.play().catch(() => {});
-        aeStatusEl.textContent = 'Demo Render เสร็จแล้ว! กด Optimize & Save MP4 ได้เลย';
         return;
       }
       const res = JSON.parse(await evalJSX(`queueActiveCompAndRender("${getDownloadsDir().replace(/\\/g, '/')}")`));
@@ -383,7 +435,7 @@
       await optimizeSelected();
     } catch (err) {
       setProgress(0);
-      aeStatusEl.textContent = err.message;
+      setStatus(err.message, 'Error');
     } finally {
       renderOptBtn.disabled = false;
     }
@@ -399,12 +451,43 @@
     }
     const res = JSON.parse(await evalJSX('getLastRenderedFile()'));
     if (res.ok) await loadFileIntoPreview(res.file);
-    else aeStatusEl.textContent = res.error;
+    else setStatus(res.error, 'Note');
   });
 
   optimizeBtn.addEventListener('click', optimizeSelected);
+
+  // Export Tab
+  el('inspectAtomsBtn').addEventListener('click', async () => {
+    if (!selectedFileObj && !selectedPath) {
+      atomLogEl.textContent = 'โครงสร้างมาตรฐานที่ต้องการ:\n[ftyp] → [moov] (Faststart) → [mdat]';
+      return;
+    }
+    try {
+      const buf = selectedFileObj
+        ? await selectedFileObj.slice(0, 1024 * 1024).arrayBuffer()
+        : fs.readFileSync(selectedPath).buffer;
+      const data = new Uint8Array(buf);
+      const view = new DataView(buf);
+      const boxes = [];
+      let pos = 0;
+      while (pos + 8 <= data.length && boxes.length < 10) {
+        const size = view.getUint32(pos, false);
+        const tag = String.fromCharCode(data[pos + 4], data[pos + 5], data[pos + 6], data[pos + 7]);
+        if (size < 8) break;
+        boxes.push(`${tag} (${(size / 1024).toFixed(1)} KB)`);
+        pos += size;
+      }
+      atomLogEl.textContent = boxes.length ? boxes.join(' → ') : 'WebM/Stream Container (Ready)';
+    } catch {
+      atomLogEl.textContent = 'ไม่สามารถอ่าน Atom ของไฟล์นี้ได้';
+    }
+  });
+
   revealBtn.addEventListener('click', () => {
-    if (!exec) return;
+    if (!isCEP || !exec) {
+      setStatus('ใน After Effects จริง ปุ่มนี้จะเปิดโฟลเดอร์ Downloads', 'Demo');
+      return;
+    }
     const target = lastOutputFile || getDownloadsDir();
     if (process.platform === 'darwin') exec(`open "${target}"`);
     else if (process.platform === 'win32') exec(`explorer.exe "${target}"`);
@@ -412,6 +495,7 @@
 
   ffmpegPath = findFfmpeg();
   ffmpegBadgeEl.textContent = isCEP ? (ffmpegPath ? 'FFmpeg Ready' : 'CEP Panel') : 'Interactive Demo';
-  el('footerMode').textContent = isCEP ? 'TikTok Optimizer • AE CEP' : 'TikTok Optimizer • interactive demo';
+  el('footerMode').textContent = isCEP ? 'TikTok Optimizer • AE CEP' : 'TikTok Optimizer • Interactive Demo';
+  updatePrepUI();
   refreshComp();
 })();
