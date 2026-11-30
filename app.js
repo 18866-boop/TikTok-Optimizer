@@ -462,4 +462,52 @@
   if (aeModalBtn) aeModalBtn.addEventListener('click', () => switchView('ae'));
   if (el('aeShortcutLink')) el('aeShortcutLink').addEventListener('click', () => switchView('ae'));
   if (el('backToWebBtn')) el('backToWebBtn').addEventListener('click', () => switchView('web'));
+
+  // Sync left-side Interactive Demo tabs with AE Panel iframe
+  const demoCopy = {
+    main: {
+      title: 'Quick Comp Setup',
+      desc: 'สร้าง Composition ขนาด 1080×1920 @ 60fps สำหรับ TikTok หรือปรับเฟรมเรตของ Comp ปัจจุบันเป็น 60fps ได้ในคลิกเดียว'
+    },
+    motion: {
+      title: 'Auto 60fps & Frame Cleaner',
+      desc: 'ปรับความลื่นไหล 60fps และสแกนลบเฟรมซ้ำ (Remove Repeated Frames) เพื่อลดอาการกระตุกก่อนส่งออก'
+    },
+    render: {
+      title: 'Render & Live Preview',
+      desc: 'สั่ง Render Active Comp หรือวางไฟล์เพื่อพรีวิวและทดสอบ Optimize (720/60, Syndicate HQ, 120fps) ได้ทันที'
+    },
+    library: {
+      title: 'TikTok Presets & Safe Zones',
+      desc: 'เรียกใช้พรีเซ็ต 9:16, เส้นไกด์ขอบจอ TikTok UI Safe Zone และฟิลเตอร์เพิ่มความคมชัด'
+    },
+    export: {
+      title: 'MP4 Faststart & Timescale',
+      desc: 'ย้าย moov atom มาไว้ข้างหน้า อัปเดต stco/co64 และแพตช์ mvhd timescale เพื่อป้องกัน TikTok ลดคุณภาพคลิป'
+    }
+  };
+
+  function setDemoTab(tab) {
+    document.querySelectorAll('.ae-demo-tab').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
+    const info = demoCopy[tab] || demoCopy.main;
+    if (el('aeDemoTitle')) el('aeDemoTitle').textContent = info.title;
+    if (el('aeDemoDesc')) el('aeDemoDesc').textContent = info.desc;
+  }
+
+  document.querySelectorAll('.ae-demo-tab').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const tab = btn.dataset.tab;
+      setDemoTab(tab);
+      const iframe = el('aeLiveIframe');
+      if (iframe && iframe.contentWindow) {
+        iframe.contentWindow.postMessage({ type: 'switchAeTab', tab }, '*');
+      }
+    });
+  });
+
+  window.addEventListener('message', (e) => {
+    if (e.data && e.data.type === 'aeTabChanged' && e.data.tab) {
+      setDemoTab(e.data.tab);
+    }
+  });
 })();

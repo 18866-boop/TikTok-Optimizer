@@ -628,11 +628,17 @@
       font-size: 0.82rem;
     }
 
-    /* Live AE Extension Preview Workspace */
+    /* Live AE Extension Preview Workspace (Syndicate-style 2-column) */
+    .ae-demo-lead {
+      font-size: 0.9rem;
+      color: var(--text-muted);
+      margin: 0 0 22px;
+    }
+
     .ae-preview-grid {
       display: grid;
-      grid-template-columns: 380px minmax(0, 1fr);
-      gap: 32px;
+      grid-template-columns: minmax(0, 1fr) 390px;
+      gap: clamp(24px, 4vw, 56px);
       align-items: start;
     }
 
@@ -642,12 +648,127 @@
       }
     }
 
+    .ae-demo-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 24px;
+    }
+
+    .ae-demo-tab {
+      background: transparent;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      color: #c5c9d6;
+      border-radius: 999px;
+      padding: 8px 16px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .ae-demo-tab:hover {
+      border-color: rgba(255, 255, 255, 0.35);
+      color: #ffffff;
+    }
+
+    .ae-demo-tab.active {
+      background: #f5f7fa;
+      color: #050609;
+      border-color: #f5f7fa;
+    }
+
+    .ae-demo-copy h2 {
+      margin: 0 0 10px;
+      font-size: 1.45rem;
+      font-weight: 700;
+      color: #ffffff;
+    }
+
+    .ae-demo-copy p {
+      margin: 0 0 18px;
+      font-size: 0.92rem;
+      line-height: 1.65;
+      color: #b4b9c8;
+      max-width: 440px;
+    }
+
+    .ae-pill-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 999px;
+      padding: 9px 18px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: none;
+      transition: all 0.2s ease;
+    }
+
+    .ae-pill-outline {
+      background: transparent;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      color: #e5e7eb;
+    }
+
+    .ae-pill-outline:hover {
+      border-color: #ffffff;
+      color: #ffffff;
+    }
+
+    .ae-pill-white {
+      background: #f5f7fa;
+      color: #050609;
+      border: none;
+      padding: 13px 28px;
+      font-size: 0.95rem;
+      font-weight: 700;
+      margin: 24px 0 12px;
+    }
+
+    .ae-pill-white:hover {
+      background: #ffffff;
+      transform: translateY(-1px);
+    }
+
+    .ae-dl-meta {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      line-height: 1.55;
+      margin-bottom: 18px;
+    }
+
+    .ae-accordion {
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+      padding: 12px 0;
+      font-size: 0.88rem;
+      color: #e5e7eb;
+    }
+
+    .ae-accordion summary {
+      cursor: pointer;
+      font-weight: 600;
+      list-style: none;
+    }
+
+    .ae-accordion summary::-webkit-details-marker { display: none; }
+    .ae-accordion summary::before { content: "▸ "; color: var(--text-muted); }
+    .ae-accordion[open] summary::before { content: "▾ "; }
+
+    .ae-accordion-body {
+      margin-top: 10px;
+      color: var(--text-muted);
+      font-size: 0.83rem;
+      line-height: 1.6;
+    }
+
     .ae-window-frame {
-      border-radius: 18px;
+      border-radius: 16px;
       overflow: hidden;
       border: 1px solid rgba(255, 255, 255, 0.14);
-      background: #0a0b10;
-      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.7);
+      background: #141518;
+      box-shadow: 0 28px 80px rgba(0, 0, 0, 0.75);
     }
 
     .ae-window-bar {
@@ -655,49 +776,18 @@
       justify-content: space-between;
       align-items: center;
       padding: 9px 14px;
-      background: #14161f;
+      background: #1c1d22;
       border-bottom: 1px solid rgba(255, 255, 255, 0.08);
       font-size: 0.78rem;
-      color: #a1a7b8;
-    }
-
-    .ae-window-dots {
-      display: flex;
-      gap: 6px;
-    }
-
-    .ae-window-dots span {
-      width: 9px;
-      height: 9px;
-      border-radius: 50%;
-      background: rgba(255, 255, 255, 0.18);
+      color: #d1d5db;
     }
 
     .ae-window-frame iframe {
       width: 100%;
-      height: 610px;
+      height: 590px;
       border: 0;
       display: block;
-      background: #050609;
-    }
-
-    .ae-info-panel {
-      display: flex;
-      flex-direction: column;
-      gap: 16px;
-    }
-
-    .ae-info-card {
-      padding: 18px;
-      border-radius: 16px;
-      background: rgba(255, 255, 255, 0.03);
-      border: 1px solid var(--border-subtle);
-    }
-
-    .ae-info-card h3 {
-      margin: 0 0 8px;
-      font-size: 1.05rem;
-      color: #fff;
+      background: #141518;
     }
 
     .nav-btn.is-active {
@@ -833,36 +923,60 @@
     </div>
   </main>
 
-  <!-- Live Interactive AE Extension Preview View -->
+  <!-- Live Interactive AE Extension Demo View -->
   <section id="aePreviewView" style="display: none;">
+    <p class="ae-demo-lead">เลือกแท็บที่สนใจ แล้วลองกดปุ่มในพาเนลดูได้เลย</p>
+
     <div class="ae-preview-grid">
-      <div class="ae-window-frame">
-        <div class="ae-window-bar">
-          <div class="ae-window-dots"><span></span><span></span><span></span></div>
-          <span>Adobe After Effects — TikTok Optimizer Panel</span>
-          <span style="color: #32d74b; font-weight: 700;">LIVE</span>
+      <!-- Left: Tabs, Description, Download, Accordions -->
+      <div>
+        <div class="ae-demo-tabs" id="aeDemoTabs">
+          <button type="button" class="ae-demo-tab active" data-tab="main">Main</button>
+          <button type="button" class="ae-demo-tab" data-tab="motion">Motion</button>
+          <button type="button" class="ae-demo-tab" data-tab="render">Render</button>
+          <button type="button" class="ae-demo-tab" data-tab="library">Library</button>
+          <button type="button" class="ae-demo-tab" data-tab="export">Export</button>
         </div>
-        <iframe id="aeLiveIframe" src="ae-extension/client/index.html" title="After Effects Extension Live Preview"></iframe>
+
+        <div class="ae-demo-copy">
+          <h2 id="aeDemoTitle">Quick Comp Setup</h2>
+          <p id="aeDemoDesc">สร้าง Composition ขนาด 1080×1920 @ 60fps สำหรับ TikTok หรือปรับเฟรมเรตของ Comp ปัจจุบันเป็น 60fps ได้ในคลิกเดียว</p>
+          <button type="button" class="ae-pill-btn ae-pill-outline" id="backToWebBtn">ดูภาพรวม Web Studio</button>
+        </div>
+
+        <div>
+          <a class="ae-pill-btn ae-pill-white" href="ae-extension.zip" download="TikTok-Optimizer-AE-Extension.zip">Download Extension</a>
+        </div>
+        <div class="ae-dl-meta">
+          <div>macOS &amp; Windows • After Effects 2022–2026</div>
+          <div>Version 1.0.0 • ZIP</div>
+        </div>
+
+        <details class="ae-accordion">
+          <summary>วิธีติดตั้งบน macOS &amp; Windows</summary>
+          <div class="ae-accordion-body">
+            1. แตกไฟล์ <code>TikTok-Optimizer-AE-Extension.zip</code><br>
+            2. บน macOS รัน <code>install-mac.command</code> (หรือวางโฟลเดอร์ไว้ใน <code>Adobe/CEP/extensions</code>)<br>
+            3. เปิด After Effects แล้วไปที่ <strong>Window → Extensions → TikTok Optimizer</strong>
+          </div>
+        </details>
+
+        <details class="ae-accordion">
+          <summary>เวอร์ชันนี้มีอะไรใหม่</summary>
+          <div class="ae-accordion-body">
+            • รองรับ 5 แท็บครบ (Main, Motion, Render, Library, Export)<br>
+            • มี Live Video Preview และ FFmpeg Faststart + Timescale Bypass ในตัว
+          </div>
+        </details>
       </div>
 
-      <div class="ae-info-panel">
-        <div class="ae-info-card">
-          <h3>Interactive Demo: After Effects Extension</h3>
-          <p style="margin: 0; color: var(--text-muted); font-size: 0.88rem; line-height: 1.55;">
-            ทดลองใช้งาน <strong>After Effects Panel</strong> แบบ Interactive Demo ได้ทันที! ลองกด <strong>+ 9:16</strong>, <strong>60fps</strong> หรือกด <strong>Render Active Comp</strong> / <strong>Use Last Render</strong> เพื่อดูพรีวิวคลิปและทดสอบ Optimize ก่อนดาวน์โหลด
-          </p>
+      <!-- Right: Interactive AE Panel Window -->
+      <div class="ae-window-frame">
+        <div class="ae-window-bar">
+          <span>◆ TikTok Optimizer</span>
+          <span>•••</span>
         </div>
-
-        <div class="ae-info-card">
-          <h3>ติดตั้งใช้งานใน After Effects</h3>
-          <ol class="step-list" style="margin-bottom: 14px;">
-            <li>กดดาวน์โหลดแพ็กเกจ <code>TikTok-Optimizer-AE-Extension.zip</code> ด้านล่างแล้วแตกไฟล์</li>
-            <li>บน macOS ดับเบิลคลิก <code>install-mac.command</code></li>
-            <li>เปิด After Effects แล้วไปที่ <strong>Window → Extensions → TikTok Optimizer</strong></li>
-          </ol>
-          <a class="button-primary" href="ae-extension.zip" download="TikTok-Optimizer-AE-Extension.zip">ดาวน์โหลด AE Extension (.zip)</a>
-          <button type="button" class="button-secondary" id="backToWebBtn">← กลับไปหน้า Web Studio</button>
-        </div>
+        <iframe id="aeLiveIframe" src="ae-extension/client/index.html" title="After Effects Extension Interactive Demo"></iframe>
       </div>
     </div>
   </section>
