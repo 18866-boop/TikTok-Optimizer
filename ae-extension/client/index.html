@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <title>TikTok Optimizer — After Effects</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="ae-shell">
+    <header class="ae-header">
+      <div class="ae-brand">
+        <span class="ae-dot"></span>
+        <div>
+          <strong>TikTok Optimizer</strong>
+          <small>After Effects Panel</small>
+        </div>
+      </div>
+      <button type="button" class="ae-icon-btn" id="refreshCompBtn" title="รีเฟรช Active Comp">↻</button>
+    </header>
+
+    <!-- Active Comp Card -->
+    <section class="ae-card">
+      <div class="ae-card-head">
+        <span>Active Composition</span>
+        <span class="ae-badge" id="compBadge">Checking…</span>
+      </div>
+      <div class="ae-comp-name" id="compName">—</div>
+      <div class="ae-grid">
+        <div><span>Resolution</span><strong id="compRes">—</strong></div>
+        <div><span>FPS</span><strong id="compFps">—</strong></div>
+        <div><span>Duration</span><strong id="compDur">—</strong></div>
+      </div>
+      <div class="ae-quick-row">
+        <button type="button" class="ae-btn-sub" id="newCompBtn">+ New 1080×1920 60fps</button>
+        <button type="button" class="ae-btn-sub" id="set60Btn">Set 60fps</button>
+      </div>
+    </section>
+
+    <!-- Export & Optimize -->
+    <section class="ae-card">
+      <div class="ae-card-head">
+        <span>Optimize Mode</span>
+        <span class="ae-muted" id="ffmpegBadge">FFmpeg: Checking…</span>
+      </div>
+
+      <div class="ae-modes">
+        <button type="button" class="mode-btn active" data-mode="hq">Syndicate HQ</button>
+        <button type="button" class="mode-btn" data-mode="120">120fps Patch</button>
+        <button type="button" class="mode-btn" data-mode="720">720/60</button>
+      </div>
+
+      <div class="ae-actions">
+        <button type="button" class="ae-btn-primary" id="renderOptBtn">Render Active Comp &amp; Optimize</button>
+        <div class="ae-split">
+          <button type="button" class="ae-btn-ghost" id="lastRenderBtn">Use Last Render</button>
+          <button type="button" class="ae-btn-ghost" id="pickFileBtn">Pick Video File…</button>
+        </div>
+        <input type="file" id="manualFileInput" accept=".mp4,.mov,.m4v,.mkv,.avi" hidden>
+      </div>
+
+      <div class="ae-status" id="aeStatus">พร้อมทำงาน — กด Render Active Comp หรือเลือกไฟล์ที่ Render แล้ว</div>
+      <button type="button" class="ae-btn-ghost" id="revealBtn" hidden>เปิดโฟลเดอร์ Downloads</button>
+    </section>
+  </div>
+
+  <script src="main.js"></script>
+</body>
+</html>
