@@ -98,10 +98,12 @@
     }
 
     detectedFps = 60.0;
+    let trackFound = false;
     try {
       if (typeof readClipTrack === 'function') {
         const track = await readClipTrack(file);
         if (track) {
+          trackFound = true;
           const codecs = { avc1: 'H.264', avc3: 'H.264', hev1: 'HEVC', hvc1: 'HEVC', av01: 'AV1', mp4v: 'MPEG-4' };
           el('clipCodec').textContent = codecs[track.codec] || track.codec || 'H.264';
           detectedFps = track.fps && track.fps > 0 ? track.fps : 60.0;
@@ -114,13 +116,37 @@
         }
       }
     } catch {
-      el('clipCodec').textContent = 'H.264';
-      el('clipFps').textContent = '60 fps';
-      el('clipDimensions').textContent = '1080 × 1920';
+      trackFound = false;
+    }
+
+    if (!trackFound) {
+      await new Promise(resolve => {
+        const url = URL.createObjectURL(file);
+        preview.onloadedmetadata = () => {
+          el('clipDimensions').textContent = (preview.videoWidth && preview.videoHeight)
+            ? `${preview.videoWidth} × ${preview.videoHeight}` : '—';
+          if (Number.isFinite(preview.duration) && preview.duration > 0) {
+            el('clipDuration').textContent = formatDuration(preview.duration);
+            el('clipBitrate').textContent = (file.size * 8 / preview.duration / 1000000).toFixed(2) + ' Mbps';
+          }
+          el('clipCodec').textContent = file.name.toLowerCase().endsWith('.webm') ? 'VP9/AV1' : 'H.264';
+          el('clipFps').textContent = '60 fps';
+          URL.revokeObjectURL(url);
+          resolve();
+        };
+        preview.onerror = () => {
+          el('clipCodec').textContent = 'H.264';
+          el('clipFps').textContent = '60 fps';
+          el('clipDimensions').textContent = '1080 × 1920';
+          URL.revokeObjectURL(url);
+          resolve();
+        };
+        preview.src = url;
+      });
     }
 
     paintVerdict();
-    uploadNote.textContent = 'Your clip stays on this device until you choose Optimize video.';
+    uploadNote.textContent = 'ไฟล์ของคุณประมวลผลบนเบราว์เซอร์ 100% ไม่มีการอัปโหลดออกนอกเครื่อง';
   }
 
   fileInput.addEventListener('change', () => {
@@ -162,29 +188,34 @@
     if (dropped) showFile(dropped);
   });
 
-  // Client-side MP4 faststart + clean Syndicate tagging
+  // Client-side MP4 faststart (moov before mdat + stco/co64 offset shift)
   async function processClientSide(file) {
     const buffer = await file.arrayBuffer();
     const data = new Uint8Array(buffer);
     const view = new DataView(buffer);
 
-    // Locate moov and mdat
+    // Locate top-level moov and mdat boxes
     let moovStart = -1, moovSize = 0;
-    let mdatStart = -1, mdatSize = 0;
+    let mdatStart = -1;
     let pos = 0;
 
     while (pos + 8 <= data.length) {
       const boxSize = view.getUint32(pos, false);
-      const tag = String.fromCharCode(data[pos+4], data[pos+5], data[pos+6], data[pos+7]);
-      const actualSize = boxSize === 1 ? Number(view.getBigUint64(pos + 8, false)) : boxSize;
+      const tag = String.fromCharCode(data[pos + 4], data[pos + 5], data[pos + 6], data[pos + 7]);
+      let actualSize = boxSize;
+      if (boxSize === 1 && pos + 16 <= data.length) {
+        actualSize = Number(view.getBigUint64(pos + 8, false));
+      } else if (boxSize === 0) {
+        actualSize = data.length - pos;
+      }
+
       if (tag === 'moov') {
         moovStart = pos;
         moovSize = actualSize;
-      } else if (tag === 'mdat') {
+      } else if (tag === 'mdat' && mdatStart === -1) {
         mdatStart = pos;
-        mdatSize = actualSize;
       }
-      if (actualSize <= 0) break;
+      if (actualSize < 8) break;
       pos += actualSize;
     }
 
@@ -193,15 +224,27 @@
       const moovBytes = data.slice(moovStart, moovStart + moovSize);
       const moovView = new DataView(moovBytes.buffer);
 
-      // Shift stco chunk offsets by moovSize
-      for (let i = 0; i <= moovBytes.length - 8; i++) {
-        if (moovBytes[i] === 0x73 && moovBytes[i+1] === 0x74 && moovBytes[i+2] === 0x63 && moovBytes[i+3] === 0x6f) { // stco
+      for (let i = 0; i <= moovBytes.length - 12; i++) {
+        const b0 = moovBytes[i], b1 = moovBytes[i + 1], b2 = moovBytes[i + 2], b3 = moovBytes[i + 3];
+        // stco: 32-bit chunk offset box
+        if (b0 === 0x73 && b1 === 0x74 && b2 === 0x63 && b3 === 0x6f) {
           const entryCount = moovView.getUint32(i + 8, false);
-          for (let e = 0; e < entryCount; e++) {
-            const offsetPos = i + 12 + e * 4;
-            if (offsetPos + 4 <= moovBytes.length) {
+          if (i + 12 + entryCount * 4 <= moovBytes.length) {
+            for (let e = 0; e < entryCount; e++) {
+              const offsetPos = i + 12 + e * 4;
               const oldOff = moovView.getUint32(offsetPos, false);
               moovView.setUint32(offsetPos, oldOff + moovSize, false);
+            }
+          }
+        }
+        // co64: 64-bit chunk offset box
+        if (b0 === 0x63 && b1 === 0x6f && b2 === 0x36 && b3 === 0x34) {
+          const entryCount = moovView.getUint32(i + 8, false);
+          if (i + 12 + entryCount * 8 <= moovBytes.length) {
+            for (let e = 0; e < entryCount; e++) {
+              const offsetPos = i + 12 + e * 8;
+              const oldOff = moovView.getBigUint64(offsetPos, false);
+              moovView.setBigUint64(offsetPos, oldOff + BigInt(moovSize), false);
             }
           }
         }
@@ -229,28 +272,31 @@
     action.disabled = true;
     action.textContent = 'Optimizing…';
     showStage('working');
-    uploadNote.textContent = 'Optimizing clip (Preserving 60fps smoothness)...';
+    uploadNote.textContent = 'กำลัง Optimize วิดีโอ (คงความลื่นไหล 60fps)...';
 
     try {
       let resultBlob = null;
       let usedServer = false;
 
-      // Try local server first if available
-      try {
-        const ping = await fetch('/api/state', { method: 'GET', cache: 'no-store' });
-        if (ping.ok) {
-          uploadNote.textContent = 'Stream copying 60fps via Syndicate engine…';
-          resultBlob = await processUploadViaServer(currentFile, mode);
-          usedServer = true;
+      // Try local server only when running on localhost / 127.0.0.1
+      const isLocalHost = location.hostname === '127.0.0.1' || location.hostname === 'localhost';
+      if (isLocalHost) {
+        try {
+          const ping = await fetch('/api/state', { method: 'GET', cache: 'no-store' });
+          if (ping.ok) {
+            uploadNote.textContent = 'Stream copying 60fps via Syndicate engine…';
+            resultBlob = await processUploadViaServer(currentFile, mode);
+            usedServer = true;
+          }
+        } catch {
+          usedServer = false;
         }
-      } catch {
-        usedServer = false;
       }
 
-      // If running without backend (e.g. GitHub Pages), process faststart in browser
+      // Browser-native processing (GitHub Pages / Static Web)
       if (!resultBlob) {
-        uploadNote.textContent = 'Optimizing container structure in browser (100% 60fps Lossless)...';
-        await new Promise(r => setTimeout(r, 200));
+        uploadNote.textContent = 'กำลังจัดเรียงโครงสร้าง MP4 Faststart บนเบราว์เซอร์ (100% Lossless)...';
+        await new Promise(r => setTimeout(r, 150));
         resultBlob = await processClientSide(currentFile);
       }
 
@@ -270,7 +316,7 @@
       download.click();
 
       showStage('ready');
-      uploadNote.textContent = 'Your optimized MP4 is ready and downloading (Original 60fps Smoothness Preserved)!';
+      uploadNote.textContent = 'Optimize เสร็จสมบูรณ์! กำลังดาวน์โหลดไฟล์ MP4 (คงความลื่นไหล 60fps)';
     } catch (err) {
       showStage('error');
       uploadNote.textContent = 'Error: ' + err.message;
