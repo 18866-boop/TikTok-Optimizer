@@ -641,7 +641,7 @@
     <span>TikTok Optimizer</span>
   </div>
   <div class="nav-actions">
-    <button type="button" class="nav-btn accent" id="extModalBtn">Chrome Extension</button>
+    <button type="button" class="nav-btn accent" id="aeModalBtn">After Effects Panel</button>
     <button type="button" class="nav-btn" id="plansModalLink">Engine Info</button>
   </div>
 </nav>
@@ -704,7 +704,7 @@
       </div>
 
       <div class="plan-shortcut">
-        <a id="extShortcutLink">ติดตั้ง Chrome Extension ของเรา →</a>
+        <a id="aeShortcutLink">ติดตั้ง After Effects Extension →</a>
       </div>
     </div>
 
@@ -738,7 +738,7 @@
       <div class="checklist-card">
         <div class="check-item"><span class="check-dot"></span><span>Faststart Atom (`moov` before `mdat` + `stco`/`co64`)</span></div>
         <div class="check-item"><span class="check-dot"></span><span>คงเฟรมเรต 60fps / Timescale Bypass ไม่ลดคุณภาพ</span></div>
-        <div class="check-item"><span class="check-dot"></span><span>รองรับ Chrome Extension ช่วยอัปโหลดบน TikTok Studio</span></div>
+        <div class="check-item"><span class="check-dot"></span><span>รองรับ After Effects CEP Panel (Render &amp; Optimize ในโปรแกรม)</span></div>
       </div>
 
       <div class="export-info">
@@ -774,23 +774,22 @@
   <button type="button" class="button-primary" id="dialogOk">ตกลง</button>
 </dialog>
 
-<!-- Modal: Chrome Extension Install -->
-<dialog id="extDialog">
+<!-- Modal: After Effects Extension Install -->
+<dialog id="aeDialog">
   <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
-    <h3 style="margin: 0; font-size: 1.2rem;">Chrome Extension (Our Edition)</h3>
-    <button type="button" id="closeExtDialog" style="background: none; border: none; color: #aaa; font-size: 1.2rem; cursor: pointer;">✕</button>
+    <h3 style="margin: 0; font-size: 1.2rem;">After Effects Extension (CEP)</h3>
+    <button type="button" id="closeAeDialog" style="background: none; border: none; color: #aaa; font-size: 1.2rem; cursor: pointer;">✕</button>
   </div>
   <p style="color: #9ea3b4; font-size: 0.86rem; line-height: 1.5; margin: 0;">
-    ตัวส่วนขยาย Chrome ของเราเอง ทำงานได้ทั้งจาก Popup บนแถบเบราว์เซอร์ และแสดง <strong>TikTok Studio HUD</strong> อัตโนมัติเมื่อเปิดหน้าอัปโหลดของ TikTok
+    Panel เสริมสำหรับ <strong>Adobe After Effects</strong> (2022–2026+) พร้อม Live Preview, ปุ่มตั้ง <code>9:16 60fps</code> และสั่ง Render + Optimize ลง <code>Downloads</code> ทันที
   </p>
   <ol class="step-list">
-    <li>ดาวน์โหลดหรือเปิดโฟลเดอร์ <code>extension/</code> จากโปรเจ็คบน GitHub</li>
-    <li>เปิด Chrome แล้วไปที่ <code>chrome://extensions</code></li>
-    <li>เปิดสวิตช์ <strong>Developer mode</strong> (มุมขวาบน)</li>
-    <li>กด <strong>Load unpacked</strong> แล้วเลือกโฟลเดอร์ <code>extension/</code></li>
+    <li>เปิดโฟลเดอร์ <code>ae-extension/</code> จากโปรเจ็คบน GitHub</li>
+    <li>บน macOS ให้รันไฟล์ <code>install-mac.command</code></li>
+    <li>เปิด After Effects แล้วไปที่ <strong>Window → Extensions → TikTok Optimizer</strong></li>
   </ol>
   <div style="display: flex; gap: 10px;">
-    <a class="button-primary" href="https://github.com/18866-boop/TikTok-Optimizer/tree/main/extension" target="_blank" rel="noopener">ดูโค้ด Extension บน GitHub</a>
+    <a class="button-primary" href="https://github.com/18866-boop/TikTok-Optimizer/tree/main/ae-extension" target="_blank" rel="noopener">ดูโค้ด AE Extension บน GitHub</a>
   </div>
 </dialog>
 

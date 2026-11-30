@@ -445,8 +445,8 @@
   if (el('closeDialog')) el('closeDialog').addEventListener('click', () => plansDialog.close());
   if (el('dialogOk')) el('dialogOk').addEventListener('click', () => plansDialog.close());
 
-  const extDialog = el('extDialog');
-  if (el('extModalBtn')) el('extModalBtn').addEventListener('click', () => extDialog.showModal());
-  if (el('extShortcutLink')) el('extShortcutLink').addEventListener('click', () => extDialog.showModal());
-  if (el('closeExtDialog')) el('closeExtDialog').addEventListener('click', () => extDialog.close());
+  const aeDialog = el('aeDialog');
+  if (el('aeModalBtn')) el('aeModalBtn').addEventListener('click', () => aeDialog.showModal());
+  if (el('aeShortcutLink')) el('aeShortcutLink').addEventListener('click', () => aeDialog.showModal());
+  if (el('closeAeDialog')) el('closeAeDialog').addEventListener('click', () => aeDialog.close());
 })();
